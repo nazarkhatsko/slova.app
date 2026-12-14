@@ -85,3 +85,9 @@
 "Note" = "Нотатка";
 "Cancel" = "Скасувати";
 "Save" = "Зберегти";
+
+/* README banner (docs renderer) */
+"Build your English vocabulary — one word at a time." = "Поповнюй англійський словник — слово за словом.";
+"⌃⌥W add from anywhere" = "⌃⌥W додати звідусіль";
+"Offline translation" = "Офлайн-переклад";
+"Learning checklist" = "Чек-лист вивченого";

@@ -306,7 +306,11 @@ struct QuickAddView: View {
                 .fill(Color(nsColor: .windowBackgroundColor))
                 .shadow(color: Palette.indigo.opacity(0.28), radius: 34, x: 0, y: 18)
                 .shadow(color: .black.opacity(0.22), radius: 10, x: 0, y: 5)
-            VisualEffect(material: .popover, blending: .behindWindow, cornerRadius: 24)
+            if DocsRenderer.isRendering {
+                shape.fill(Color.white.opacity(0.96)) // a behind-window blur can't be captured off-screen
+            } else {
+                VisualEffect(material: .popover, blending: .behindWindow, cornerRadius: 24)
+            }
             shape.fill(LinearGradient(
                 colors: [Palette.indigo.opacity(0.12), Palette.violet.opacity(0.05), .clear],
                 startPoint: .topLeading, endPoint: .bottomTrailing))

@@ -1,4 +1,4 @@
-.PHONY: build debug run install uninstall dist package clean
+.PHONY: build debug run install uninstall dist package screenshots clean
 
 build:          ## Build build/Slovo.app (release)
 	./scripts/build.sh
@@ -20,6 +20,9 @@ dist: package   ## Alias for `make package`
 
 package:        ## Build release packages (ZIP + DMG) into build/dist/
 	./scripts/package.sh
+
+screenshots:    ## Render README images into docs/images/ (demo data)
+	./scripts/screenshots.sh
 
 clean:
 	rm -rf .build build

@@ -62,12 +62,17 @@ struct DictionaryView: View {
     @ObservedObject private var store = WordStore.shared
     @ObservedObject private var translator = TranslatorState.shared
 
-    @State private var filter: WordFilter = .toLearn
+    @State private var filter: WordFilter
     @State private var query = ""
-    @State private var hideTranslations = false
+    @State private var hideTranslations: Bool
     @State private var editing: Word?
     @State private var downloadConfig: TranslationSession.Configuration?
     @Namespace private var segment
+
+    init(initialFilter: WordFilter = .toLearn, hideTranslations: Bool = false) {
+        _filter = State(initialValue: initialFilter)
+        _hideTranslations = State(initialValue: hideTranslations)
+    }
 
     private var filtered: [Word] {
         let q = WordStore.normalize(query)
@@ -199,7 +204,7 @@ struct DictionaryView: View {
             }
         }
         .padding(3)
-        .background(Capsule().fill(.regularMaterial))
+        .background(Capsule().fill(Palette.glass))
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
     }
 
@@ -216,7 +221,7 @@ struct DictionaryView: View {
         .font(.system(size: 13))
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(Capsule().fill(.regularMaterial))
+        .background(Capsule().fill(Palette.glass))
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
     }
 
@@ -444,6 +449,7 @@ struct WordRow: View {
                     .font(.system(size: 14))
                     .foregroundStyle(word.translation.isEmpty ? .tertiary : .secondary)
                     .blur(radius: hideTranslation && !hover ? 6 : 0)
+                    .redacted(reason: hideTranslation && DocsRenderer.isRendering ? .placeholder : [])
                 if !word.note.isEmpty {
                     Text(word.note)
                         .font(.system(size: 12))
@@ -451,6 +457,7 @@ struct WordRow: View {
                         .foregroundStyle(.tertiary)
                         .lineLimit(2)
                         .blur(radius: hideTranslation && !hover ? 4 : 0)
+                        .redacted(reason: hideTranslation && DocsRenderer.isRendering ? .placeholder : [])
                 }
             }
             .textSelection(.enabled)

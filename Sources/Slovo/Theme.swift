@@ -11,6 +11,11 @@ enum Palette {
 
     static let accent = LinearGradient(colors: [indigo, violet], startPoint: .topLeading, endPoint: .bottomTrailing)
     static let learned = LinearGradient(colors: [mint, teal], startPoint: .topLeading, endPoint: .bottomTrailing)
+
+    /// Frosted glass for cards and controls (a light fill while rendering screenshots).
+    static var glass: AnyShapeStyle {
+        DocsRenderer.isRendering ? AnyShapeStyle(Color.white.opacity(0.72)) : AnyShapeStyle(.regularMaterial)
+    }
 }
 
 /// NSVisualEffectView with rounded corners (blurs whatever is behind the window).
@@ -53,27 +58,24 @@ struct AmbientBackground: View {
 
     var body: some View {
         GeometryReader { geo in
+            let size = max(geo.size.width, geo.size.height)
             ZStack {
                 Color(nsColor: .windowBackgroundColor)
-                Circle()
-                    .fill(Palette.indigo.opacity(scheme == .dark ? 0.45 : 0.30))
-                    .frame(width: geo.size.width * 0.8)
-                    .blur(radius: 120)
-                    .offset(x: -geo.size.width * 0.35, y: -geo.size.height * 0.40)
-                Circle()
-                    .fill(Palette.violet.opacity(scheme == .dark ? 0.35 : 0.22))
-                    .frame(width: geo.size.width * 0.7)
-                    .blur(radius: 130)
-                    .offset(x: geo.size.width * 0.40, y: geo.size.height * 0.05)
-                Circle()
-                    .fill(Palette.mint.opacity(scheme == .dark ? 0.20 : 0.16))
-                    .frame(width: geo.size.width * 0.55)
-                    .blur(radius: 120)
-                    .offset(x: -geo.size.width * 0.15, y: geo.size.height * 0.50)
+                blob(Palette.indigo, opacity: scheme == .dark ? 0.50 : 0.34, at: UnitPoint(x: 0.05, y: 0.0), radius: size * 0.75)
+                blob(Palette.violet, opacity: scheme == .dark ? 0.40 : 0.26, at: UnitPoint(x: 1.0, y: 0.45), radius: size * 0.65)
+                blob(Palette.mint, opacity: scheme == .dark ? 0.24 : 0.18, at: UnitPoint(x: 0.25, y: 1.0), radius: size * 0.55)
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .ignoresSafeArea()
+    }
+
+    /// A soft colored glow: a radial gradient fading to clear (no blur filter needed).
+    private func blob(_ color: Color, opacity: Double, at center: UnitPoint, radius: CGFloat) -> some View {
+        RadialGradient(
+            colors: [color.opacity(opacity), color.opacity(opacity * 0.45), color.opacity(0)],
+            center: center, startRadius: 0, endRadius: radius
+        )
     }
 }
 
@@ -86,7 +88,7 @@ struct GlassCard: ViewModifier {
         content
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(.regularMaterial)
+                    .fill(Palette.glass)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)

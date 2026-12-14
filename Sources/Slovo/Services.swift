@@ -15,7 +15,16 @@ final class TranslatorState: ObservableObject {
     var isReady: Bool { status == .installed }
     var needsDownload: Bool { status == .supported }
 
+    var isFrozen = false
+
+    /// Docs renderer only: pin the status so screenshots don't depend on this Mac.
+    func freeze(_ status: LanguageAvailability.Status) {
+        self.status = status
+        isFrozen = true
+    }
+
     func refresh() async {
+        guard !isFrozen else { return }
         status = await LanguageAvailability().status(from: Self.source, to: Self.target)
     }
 }

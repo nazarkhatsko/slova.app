@@ -1,71 +1,164 @@
-# Slovo — a personal English dictionary for macOS
+<div align="center">
+
+<img src="docs/images/en/banner.jpg" alt="Slovo — build your English vocabulary, one word at a time" width="100%">
+
+<br>
+
+<img src="docs/images/icon.png" alt="Slovo icon" width="96">
+
+# Slovo
+
+**A tiny menu-bar app for macOS that turns every English word you meet into vocabulary you keep.**
+
+[![macOS 15+](https://img.shields.io/badge/macOS-15%2B-5B5BF7?style=for-the-badge&logo=apple&logoColor=white)](#-requirements)
+[![Swift 6](https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white)](Package.swift)
+[![Release](https://img.shields.io/github/v/release/nazarkhatsko/Slovo?style=for-the-badge&color=9B5CF6&label=release)](https://github.com/nazarkhatsko/Slovo/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/nazarkhatsko/Slovo/ci.yml?branch=main&style=for-the-badge&label=build&color=22C58B)](https://github.com/nazarkhatsko/Slovo/actions)
 
 **English** · [Українська](README.uk.md)
 
-Slovo lives in the menu bar. Add English words from any app, get an automatic Ukrainian translation, and tick off the words you've learned.
+</div>
 
-## Install
+---
 
-One command — downloads the latest release, installs it into `~/Applications` and launches it:
+## 🚀 Install in one line
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/Slovo/main/scripts/remote-install.sh | bash
 ```
 
-Run the same command again to update. Options: `SLOVO_VERSION=v1.2.0` (a specific release), `SLOVO_DEST=/Applications` (another location).
+Downloads the latest release, installs it into `~/Applications`, enables the context-menu item and launches the app. Run it again any time to update.
 
-**Manual install:** download `Slovo-<version>.dmg` from [Releases](https://github.com/nazarkhatsko/Slovo/releases), open it and drag Slovo into *Applications*. The app isn't notarized, so on first launch right-click it → **Open**, or run `xattr -dr com.apple.quarantine /Applications/Slovo.app`.
+> [!TIP]
+> Prefer a classic installer? Grab **`Slovo-<version>.dmg`** from [Releases](https://github.com/nazarkhatsko/Slovo/releases) and drag Slovo into *Applications*.
+> The app isn't notarized, so open it the first time with right-click → **Open**.
 
-## Features
-- **⌃⌥W** — quick-add window. It picks up the word selected in the frontmost app (requires Accessibility access); otherwise it uses a word you've just copied with ⌘C.
-- **Right-click a selected word → Services → “Add to Slovo Dictionary”.**
-- **⌃⌥D** — the dictionary window: a checklist with *Learning / Learned / All* tabs, a progress ring, search, pronunciation and a self-test mode (👁 blurs translations until you hover).
-- **Automatic EN → UK translation**, fully offline (Apple Translation). The language pack is downloaded once from the dictionary window.
-- Runs in the background with no Dock icon; optional launch at login.
-- Interface in **English and Ukrainian** — switch it from the menu-bar icon → *Language*.
+---
 
-## Requirements
-- macOS 15 or later
-- Xcode Command Line Tools (full Xcode is not required): `xcode-select --install`
+## ✨ What it does
 
-## Build from source
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Add a word from anywhere
+Select a word in any app and press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> — or right-click → **Services → Add to Slovo Dictionary**. A floating panel opens with the word already filled in and its **Ukrainian translation ready**.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/images/en/quick-add.jpg" alt="Quick-add panel">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/images/en/dictionary.jpg" alt="Dictionary window">
+
+</td>
+<td width="50%" valign="top">
+
+### ✅ Track what you've learned
+Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> to open your dictionary. Every word is a checklist item: tick it once it sticks. *Learning / Learned / All* tabs, a progress ring, search and pronunciation keep you on track.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 🙈 Test yourself
+Hit the 👁 button and translations turn into blanks. Recall the meaning, then hover to check.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="docs/images/en/self-test.jpg" alt="Self-test mode">
+
+</td>
+</tr>
+</table>
+
+### And also
+
+| | |
+|---|---|
+| 🌍 **Offline translation** | English → Ukrainian on your Mac with Apple Translation — nothing is sent anywhere. |
+| 🔊 **Pronunciation** | Hear any word with one click. |
+| 🫥 **Stays out of the way** | Lives in the menu bar, no Dock icon, optional launch at login. |
+| 🇬🇧 🇺🇦 **Two languages** | English and Ukrainian interface — switch from the menu-bar icon → *Language*. |
+| 💾 **Your data, plain and simple** | One JSON file: `~/Library/Application Support/Slovo/words.json`. |
+
+---
+
+## ⌨️ Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> | Add the selected word (or one you've just copied) |
+| <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> | Open the dictionary |
+| <kbd>⏎</kbd> / <kbd>esc</kbd> | Save / close the quick-add panel |
+| <kbd>⌘</kbd> <kbd>N</kbd> | New word (in the dictionary window) |
+
+> [!IMPORTANT]
+> To let <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> pick up the **selected** word, allow Slovo once in
+> **System Settings → Privacy & Security → Accessibility**. macOS asks for it the first time you press the shortcut.
+
+> [!NOTE]
+> Auto-translation needs the English → Ukrainian language pack. Click **Download** in the banner at the top of the dictionary window — it's a one-time step.
+
+---
+
+## 📋 Requirements
+
+- macOS 15 Sequoia or later — Apple silicon or Intel
+- To build from source: Xcode Command Line Tools (`xcode-select --install`)
+
+---
+
+## 🛠 Build from source
+
 ```bash
-make install     # build, install into ~/Applications and launch
-make build       # only build build/Slovo.app
-make run         # build and run from build/
-make package     # release ZIP + DMG in build/dist/
-make uninstall   # remove the app (the dictionary is kept)
-make clean       # delete build caches (run this if you move the project folder)
+git clone https://github.com/nazarkhatsko/Slovo.git
+cd Slovo
+make install
 ```
 
-Environment variables: `CONFIG=debug`, `VERSION=1.2.0`, `SIGN_IDENTITY="Developer ID Application: …"`, `DEST=/Applications`.
+<details>
+<summary><b>All <code>make</code> targets</b></summary>
 
-## Releases (GitHub Actions)
-- **CI** (`.github/workflows/ci.yml`) builds the app on every push to `main` and every pull request, and attaches the packages as a workflow artifact.
-- **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is pushed or a release is published on GitHub. It builds a universal (Apple silicon + Intel) app and attaches `Slovo-<version>.zip`, `Slovo-<version>.dmg` and `SHA256SUMS.txt` to the release.
+| Command | What it does |
+|---|---|
+| `make install` | Build, install into `~/Applications` and launch |
+| `make build` | Build `build/Slovo.app` |
+| `make run` | Build and run from `build/` |
+| `make package` | Release ZIP + DMG in `build/dist/` |
+| `make screenshots` | Re-render the images in this README (demo data) |
+| `make uninstall` | Remove the app (your dictionary is kept) |
+| `make clean` | Delete build caches — run it after moving the project folder |
 
-To publish a version:
+Environment variables: `CONFIG=debug`, `VERSION=1.2.0`, `ARCHS="arm64 x86_64"`, `SIGN_IDENTITY="Developer ID Application: …"`, `DEST=/Applications`.
+
+</details>
+
+<details>
+<summary><b>📦 Publishing a release (GitHub Actions)</b></summary>
+
+- **CI** — [`ci.yml`](.github/workflows/ci.yml) builds every push to `main` and every pull request.
+- **Release** — [`release.yml`](.github/workflows/release.yml) runs when a `v*` tag is pushed or a release is published. It builds a universal app and attaches `Slovo-<version>.zip`, `Slovo-<version>.dmg` and `SHA256SUMS.txt`.
+
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
-Or create a release with a new `v1.0.0` tag on GitHub — the bundles are added to it automatically. A build can be repeated from *Actions → Release → Run workflow*.
 
-To build the same packages locally: `make package` (output in `build/dist/`).
+The one-line installer always picks up the newest release.
 
-## Permissions
-To let **⌃⌥W** pick up the selected word, allow Slovo in
-**System Settings → Privacy & Security → Accessibility**. macOS asks for it the first time you press ⌃⌥W; you can also use the menu-bar item *Allow ⌃⌥W to Pick Up the Selected Word…*.
-The build is signed with a stable designated requirement, so the permission survives rebuilds.
+</details>
 
-## Troubleshooting
-- **No item in the context menu** — fully quit (⌘Q) and reopen the app you're right-clicking in. In Safari and most apps the item is inside the *Services* submenu. Some apps (Telegram, Slack, VS Code…) don't show Services at all — use ⌃⌥W there.
-- **`PCH was compiled with module cache path …`** — the project folder was moved; run `make clean && make install`.
+<details>
+<summary><b>🗂 Project layout</b></summary>
 
-## Data
-`~/Library/Application Support/Slovo/words.json` — plain JSON, easy to back up.
-
-## Project layout
 | Path | Purpose |
 |---|---|
 | `Sources/Slovo/AppDelegate.swift` | Menu-bar item, hotkeys, context-menu service, language switch |
@@ -75,6 +168,42 @@ The build is signed with a stable designated requirement, so the permission surv
 | `Sources/Slovo/WordStore.swift` | Model and persistence |
 | `Sources/Slovo/Services.swift` | Translator state, speech, Services handler |
 | `Sources/Slovo/Theme.swift` | Colors, glass, shadows, buttons |
+| `Sources/Slovo/DocsRenderer.swift` | Renders the README images |
 | `Resources/*.lproj` | English and Ukrainian localizations |
-| `scripts/` | Build, packaging, install (local and one-line remote), uninstall, icon generation |
+| `scripts/` | Build, packaging, install, uninstall, icon and screenshots |
 | `.github/workflows/` | CI build and tag-triggered release bundles |
+
+</details>
+
+---
+
+## 🩺 Troubleshooting
+
+<details>
+<summary><b>The item doesn't show up in the right-click menu</b></summary>
+
+Fully quit (<kbd>⌘</kbd> <kbd>Q</kbd>) and reopen the app you're right-clicking in — apps read the Services list at launch. In Safari and most apps the item lives in the **Services** submenu. Some apps (Telegram, Slack, VS Code…) don't show Services at all — use <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> there.
+
+</details>
+
+<details>
+<summary><b><code>PCH was compiled with module cache path …</code></b></summary>
+
+The project folder was moved. Run `make clean && make install`.
+
+</details>
+
+<details>
+<summary><b>Uninstall</b></summary>
+
+```bash
+rm -rf ~/Applications/Slovo.app                 # the app
+rm -rf ~/Library/Application\ Support/Slovo     # your dictionary (optional)
+```
+
+</details>
+
+<div align="center">
+<br>
+<sub>Made with 💜 for everyone learning English.</sub>
+</div>

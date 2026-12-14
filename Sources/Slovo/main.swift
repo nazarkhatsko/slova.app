@@ -1,6 +1,13 @@
 import AppKit
 
 MainActor.assumeIsolated {
+    let args = CommandLine.arguments
+    if let i = args.firstIndex(of: "--render-docs") {
+        // Developer mode: render README screenshots (see scripts/screenshots.sh).
+        let path = args.indices.contains(i + 1) ? args[i + 1] : "docs/images"
+        DocsRenderer.run(output: URL(fileURLWithPath: path))
+    }
+
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate

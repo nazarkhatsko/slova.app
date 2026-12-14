@@ -22,9 +22,12 @@ final class WordStore: ObservableObject {
 
     let fileURL: URL
 
+    /// Used by the docs renderer to work with demo data instead of the user's dictionary.
+    static var directoryOverride: URL?
+
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = base.appendingPathComponent("Slovo", isDirectory: true)
+        let dir = Self.directoryOverride ?? base.appendingPathComponent("Slovo", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("words.json")
         load()
