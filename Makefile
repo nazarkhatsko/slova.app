@@ -1,0 +1,25 @@
+.PHONY: build debug run install uninstall dist package clean
+
+build:          ## Build build/Slovo.app (release)
+	./scripts/build.sh
+
+debug:          ## Debug build
+	CONFIG=debug ./scripts/build.sh
+
+run: build      ## Build and run from the build/ folder
+	-pkill -x Slovo; sleep 0.3
+	open build/Slovo.app
+
+install:        ## Build, install into ~/Applications and launch
+	./scripts/install.sh
+
+uninstall:      ## Remove the app (the dictionary is kept)
+	./scripts/uninstall.sh
+
+dist: package   ## Alias for `make package`
+
+package:        ## Build release packages (ZIP + DMG) into build/dist/
+	./scripts/package.sh
+
+clean:
+	rm -rf .build build

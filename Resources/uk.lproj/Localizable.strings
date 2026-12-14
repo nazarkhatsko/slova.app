@@ -1,0 +1,87 @@
+/* Slovo — Ukrainian localization */
+
+/* Status bar & main menu */
+"Slovo — dictionary" = "Slovo — словник";
+"Add Word to Dictionary…" = "Додати слово до словника…";
+"Open Dictionary" = "Відкрити словник";
+"Learned %lld of %lld · %lld to go" = "Вивчено %1$lld з %2$lld · ще вчити %3$lld";
+"⌃⌥W picks up the selected word ✓" = "⌃⌥W бере виділене слово ✓";
+"Allow ⌃⌥W to Pick Up the Selected Word…" = "Дозволити ⌃⌥W брати виділене слово…";
+"Launch at Login" = "Запускати при вході в систему";
+"Language" = "Мова";
+"System Default" = "Як у системі";
+"Quit Slovo" = "Вийти зі Slovo";
+"About Slovo" = "Про Slovo";
+"Hide Slovo" = "Сховати Slovo";
+"File" = "Файл";
+"New Word…" = "Нове слово…";
+"Close Window" = "Закрити вікно";
+"Edit" = "Редагувати";
+"menu.edit" = "Редагування";
+"Undo" = "Скасувати";
+"Redo" = "Повторити";
+"Cut" = "Вирізати";
+"Copy" = "Копіювати";
+"Paste" = "Вставити";
+"Select All" = "Виділити все";
+"Couldn't change the launch-at-login setting" = "Не вдалося змінити автозапуск";
+"Tip: install the app with scripts/install.sh so it lives in the Applications folder." = "Порада: встановіть застосунок через scripts/install.sh, щоб він лежав у папці Applications.";
+
+/* Services */
+"Select a word to add it to the dictionary." = "Виділіть слово, щоб додати його до словника.";
+
+/* Quick add */
+"Add a Word" = "Додати слово";
+"to your dictionary" = "до твого словника";
+"save" = "зберегти";
+"close" = "закрити";
+"English word" = "Слово англійською";
+"Pronounce" = "Вимовити";
+"Ukrainian translation" = "Переклад українською";
+"Translated automatically (offline, Apple Translation)" = "Перекладено автоматично (офлайн, Apple Translation)";
+"Example or note — optional" = "Приклад або нотатка — необов'язково";
+"Already in your dictionary. Saving will add the translation." = "Вже у словнику. Збереження додасть переклад.";
+"Already in your dictionary: “%@” · learned" = "Вже у словнику: «%@» · вивчено";
+"Already in your dictionary: “%@”" = "Вже у словнику: «%@»";
+"Auto-translation is off — download the language pack" = "Автопереклад вимкнено — завантажити мовний пакет";
+"Words: %lld · learned: %lld" = "Слів: %1$lld · вивчено: %2$lld";
+"Add" = "Додати";
+"Update" = "Оновити";
+"Added to your dictionary" = "Додано до словника";
+"Word updated" = "Слово оновлено";
+
+/* Dictionary window */
+"My English dictionary" = "Мій англійський словник";
+"Total words" = "Усього слів";
+"To learn" = "Ще вчити";
+"Learned" = "Вивчено";
+"Learning" = "Вчу";
+"All" = "Усі";
+"Show translations" = "Показати переклади";
+"Hide translations (self-test mode)" = "Сховати переклади (режим самоперевірки)";
+"Word" = "Слово";
+"Add a word (⌃⌥W from anywhere)" = "Додати слово (⌃⌥W з будь-якого місця)";
+"Search" = "Пошук";
+"Turn on auto-translation" = "Увімкніть автопереклад";
+"Download the English → Ukrainian language pack once. Translation then runs offline on your Mac." = "Один раз завантажте мовний пакет English → Українська. Переклад працюватиме офлайн на вашому Mac.";
+"Download" = "Завантажити";
+"Nothing found" = "Нічого не знайдено";
+"Nothing learned yet" = "Поки що нічого не вивчено";
+"All learned! 🎉" = "Усе вивчено! 🎉";
+"Your dictionary is empty" = "Словник порожній";
+"Try a different search." = "Спробуйте інший запит.";
+"Tick a word once you've memorized it." = "Позначайте слова галочкою, коли запам'ятали їх.";
+"Add new words to keep going." = "Додайте нові слова, щоб продовжити.";
+"Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slovo Dictionary”." = "Натисніть ⌃⌥W будь-де, або виділіть слово → правий клік → Служби → «Додати слово до словника».";
+"learned" = "вивчено";
+"Move back to “Learning”" = "Повернути до «Вчу»";
+"Mark as learned" = "Позначити як вивчене";
+"no translation" = "без перекладу";
+"Delete" = "Видалити";
+"Edit…" = "Редагувати…";
+"Edit Word" = "Редагувати слово";
+"Translation" = "Переклад";
+"Example or note" = "Приклад або нотатка";
+"Note" = "Нотатка";
+"Cancel" = "Скасувати";
+"Save" = "Зберегти";

@@ -1,0 +1,67 @@
+name: Release
+
+# Runs when a version tag is pushed (git tag v1.2.0 && git push origin v1.2.0)
+# or when a release is published from the GitHub UI (which also creates the tag).
+on:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v1.2.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & publish macOS bundles
+    runs-on: macos-15
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build universal app and packages
+        run: |
+          VERSION="${TAG#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          VERSION="$VERSION" BUILD_NUMBER="${{ github.run_number }}" ARCHS="arm64 x86_64" ./scripts/package.sh
+          lipo -info build/Slovo.app/Contents/MacOS/Slovo
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          ## Install
+
+          \`\`\`bash
+          curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/scripts/remote-install.sh | bash
+          \`\`\`
+
+          Or download **Slovo-${VERSION}.dmg** below, open it and drag Slovo into Applications.
+          The app is not notarized: if macOS blocks it, right-click Slovo → **Open**, or run
+          \`xattr -dr com.apple.quarantine /Applications/Slovo.app\`.
+          NOTES
+
+          FILES=(build/dist/Slovo-*.zip build/dist/Slovo-*.dmg build/dist/SHA256SUMS.txt)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Slovo $VERSION" --notes-file notes.md --generate-notes --verify-tag
+          fi
