@@ -1,4 +1,4 @@
-/* English — generated from Sources/Slovo/Strings.swift by scripts/strings.py. Do not edit by hand.
+/* English — generated from Sources/Slova/Strings.swift by scripts/strings.py. Do not edit by hand.
    Copy this file to <language>.lproj/Localizable.strings to start a new translation. */
 
 /* menu */
@@ -8,9 +8,9 @@
 "menu.selectionReady" = "⌃⌥W picks up the selected word ✓";
 "menu.allowSelection" = "Allow ⌃⌥W to Pick Up the Selected Word…";
 "menu.settings" = "Settings…";
-"menu.about" = "About Slovo";
-"menu.hide" = "Hide Slovo";
-"menu.quit" = "Quit Slovo";
+"menu.about" = "About Slova";
+"menu.hide" = "Hide Slova";
+"menu.quit" = "Quit Slova";
 "menu.file" = "File";
 "menu.newWord" = "New Word…";
 "menu.closeWindow" = "Close Window";
@@ -21,7 +21,7 @@
 "menu.copy" = "Copy";
 "menu.paste" = "Paste";
 "menu.selectAll" = "Select All";
-"menu.tooltip" = "Slovo — dictionary";
+"menu.tooltip" = "Slova — dictionary";
 
 /* service */
 "service.noSelection" = "Select a word to add it to the dictionary.";
@@ -82,7 +82,7 @@
 "dictionary.empty.done.title" = "All learned! 🎉";
 "dictionary.empty.done.body" = "Add new words to keep going.";
 "dictionary.empty.title" = "Your dictionary is empty";
-"dictionary.empty.body" = "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slovo Dictionary”.";
+"dictionary.empty.body" = "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slova Dictionary”.";
 "dictionary.row.noTranslation" = "no translation";
 "dictionary.row.markLearned" = "Mark as learned";
 "dictionary.row.moveBack" = "Move back to “Learning”";
@@ -100,7 +100,7 @@
 "settings.title" = "Settings";
 "settings.section.languages" = "Words & translation";
 "settings.wordLanguage" = "Language of new words";
-"settings.wordLanguage.footer" = "Slovo detects the language of every word you add. Choose a language to always use it instead. You can also change it for a single word in the quick-add panel.";
+"settings.wordLanguage.footer" = "Slova detects the language of every word you add. Choose a language to always use it instead. You can also change it for a single word in the quick-add panel.";
 "settings.translateInto" = "Translate into";
 "settings.packs" = "Offline language packs";
 "settings.packs.manage" = "Manage in System Settings…";
@@ -110,8 +110,8 @@
 "settings.section.interface" = "Interface";
 "settings.appLanguage" = "App language";
 "settings.appLanguage.system" = "Automatic (%@)";
-"settings.appLanguage.footer" = "By default Slovo follows your Mac's language.";
-"settings.restartNeeded" = "Restart Slovo to switch the language.";
+"settings.appLanguage.footer" = "By default Slova follows your Mac's language.";
+"settings.restartNeeded" = "Restart Slova to switch the language.";
 "settings.restart" = "Restart Now";
 "settings.section.general" = "General";
 "settings.launchAtLogin" = "Launch at login";

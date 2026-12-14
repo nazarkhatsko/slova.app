@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         buildMainMenu()
         buildStatusItem()
 
-        // Context menu: right-click on selected text → "Add to Slovo Dictionary"
+        // Context menu: right-click on selected text → "Add to Slova Dictionary"
         NSApp.servicesProvider = serviceProvider
         NSUpdateDynamicServices()
 
@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func buildStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "character.book.closed.fill", accessibilityDescription: "Slovo")
+            let image = NSImage(systemSymbolName: "character.book.closed.fill", accessibilityDescription: "Slova")
             image?.isTemplate = true
             button.image = image
             button.toolTip = L10n.Menu.tooltip

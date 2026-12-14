@@ -40,7 +40,7 @@ enum Languages {
         String(code.split(separator: "-").first ?? Substring(code)).uppercased()
     }
 
-    /// Normalizes any language identifier to the short form Slovo stores ("en-US" → "en", "zh-Hans" stays).
+    /// Normalizes any language identifier to the short form Slova stores ("en-US" → "en", "zh-Hans" stays).
     static func code(for language: Locale.Language) -> String {
         let id = language.minimalIdentifier
         if id.hasPrefix("zh") { return language.maximalIdentifier.contains("Hant") ? "zh-Hant" : "zh-Hans" }
@@ -140,7 +140,7 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    /// Relaunches Slovo so a new interface language takes effect.
+    /// Relaunches Slova so a new interface language takes effect.
     func relaunch() {
         let relaunch = Process()
         relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")

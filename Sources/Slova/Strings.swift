@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Keys are stable, semantic identifiers (`quickAdd.title`); the English text is the default value.
 /// Translations live in `Resources/<lang>.lproj/Localizable.strings`, plural rules in
-/// `Localizable.stringsdict`. To add an interface language, see "Translating Slovo" in the README.
+/// `Localizable.stringsdict`. To add an interface language, see "Translating Slova" in the README.
 enum L10n {
     enum Menu {
         static var addWord: String { String(localized: "menu.addWord", defaultValue: "Add Word to Dictionary…") }
@@ -15,9 +15,9 @@ enum L10n {
         static var selectionReady: String { String(localized: "menu.selectionReady", defaultValue: "⌃⌥W picks up the selected word ✓") }
         static var allowSelection: String { String(localized: "menu.allowSelection", defaultValue: "Allow ⌃⌥W to Pick Up the Selected Word…") }
         static var settings: String { String(localized: "menu.settings", defaultValue: "Settings…") }
-        static var about: String { String(localized: "menu.about", defaultValue: "About Slovo") }
-        static var hide: String { String(localized: "menu.hide", defaultValue: "Hide Slovo") }
-        static var quit: String { String(localized: "menu.quit", defaultValue: "Quit Slovo") }
+        static var about: String { String(localized: "menu.about", defaultValue: "About Slova") }
+        static var hide: String { String(localized: "menu.hide", defaultValue: "Hide Slova") }
+        static var quit: String { String(localized: "menu.quit", defaultValue: "Quit Slova") }
         static var file: String { String(localized: "menu.file", defaultValue: "File") }
         static var newWord: String { String(localized: "menu.newWord", defaultValue: "New Word…") }
         static var closeWindow: String { String(localized: "menu.closeWindow", defaultValue: "Close Window") }
@@ -28,7 +28,7 @@ enum L10n {
         static var copy: String { String(localized: "menu.copy", defaultValue: "Copy") }
         static var paste: String { String(localized: "menu.paste", defaultValue: "Paste") }
         static var selectAll: String { String(localized: "menu.selectAll", defaultValue: "Select All") }
-        static var tooltip: String { String(localized: "menu.tooltip", defaultValue: "Slovo — dictionary") }
+        static var tooltip: String { String(localized: "menu.tooltip", defaultValue: "Slova — dictionary") }
     }
 
     enum Service {
@@ -111,7 +111,7 @@ enum L10n {
         static var emptyDoneBody: String { String(localized: "dictionary.empty.done.body", defaultValue: "Add new words to keep going.") }
         static var emptyTitle: String { String(localized: "dictionary.empty.title", defaultValue: "Your dictionary is empty") }
         static var emptyBody: String {
-            String(localized: "dictionary.empty.body", defaultValue: "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slovo Dictionary”.")
+            String(localized: "dictionary.empty.body", defaultValue: "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slova Dictionary”.")
         }
         static var noTranslation: String { String(localized: "dictionary.row.noTranslation", defaultValue: "no translation") }
         static var markLearned: String { String(localized: "dictionary.row.markLearned", defaultValue: "Mark as learned") }
@@ -134,7 +134,7 @@ enum L10n {
         static var wordLanguage: String { String(localized: "settings.wordLanguage", defaultValue: "Language of new words") }
         static var wordLanguageFooter: String {
             String(localized: "settings.wordLanguage.footer",
-                   defaultValue: "Slovo detects the language of every word you add. Choose a language to always use it instead. You can also change it for a single word in the quick-add panel.")
+                   defaultValue: "Slova detects the language of every word you add. Choose a language to always use it instead. You can also change it for a single word in the quick-add panel.")
         }
         static var translateInto: String { String(localized: "settings.translateInto", defaultValue: "Translate into") }
         static var packs: String { String(localized: "settings.packs", defaultValue: "Offline language packs") }
@@ -148,9 +148,9 @@ enum L10n {
             String(localized: "settings.appLanguage.system", defaultValue: "Automatic (\(current))")
         }
         static var appLanguageFooter: String {
-            String(localized: "settings.appLanguage.footer", defaultValue: "By default Slovo follows your Mac's language.")
+            String(localized: "settings.appLanguage.footer", defaultValue: "By default Slova follows your Mac's language.")
         }
-        static var restartNeeded: String { String(localized: "settings.restartNeeded", defaultValue: "Restart Slovo to switch the language.") }
+        static var restartNeeded: String { String(localized: "settings.restartNeeded", defaultValue: "Restart Slova to switch the language.") }
         static var restart: String { String(localized: "settings.restart", defaultValue: "Restart Now") }
         static var sectionGeneral: String { String(localized: "settings.section.general", defaultValue: "General") }
         static var launchAtLogin: String { String(localized: "settings.launchAtLogin", defaultValue: "Launch at login") }

@@ -24,7 +24,7 @@ enum SelectionReader {
 
     static func selectedText() async -> String? {
         guard isTrusted else { return nil }
-        // Never read from Slovo itself.
+        // Never read from Slova itself.
         if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier {
             return nil
         }

@@ -29,7 +29,7 @@ struct Word: Identifiable, Codable, Hashable {
         self.learnedAt = learnedAt
     }
 
-    /// Tolerant decoding: dictionaries saved by Slovo 1.0 have no language fields (they were EN → UK).
+    /// Tolerant decoding: dictionaries saved by Slova 1.0 have no language fields (they were EN → UK).
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
@@ -44,7 +44,7 @@ struct Word: Identifiable, Codable, Hashable {
     }
 }
 
-/// Persists the dictionary to ~/Library/Application Support/Slovo/words.json
+/// Persists the dictionary to ~/Library/Application Support/Slova/words.json
 @MainActor
 final class WordStore: ObservableObject {
     static let shared = WordStore()
@@ -60,7 +60,7 @@ final class WordStore: ObservableObject {
 
     private init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = Self.directoryOverride ?? base.appendingPathComponent("Slovo", isDirectory: true)
+        let dir = Self.directoryOverride ?? base.appendingPathComponent("Slova", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         fileURL = dir.appendingPathComponent("words.json")
         load()
@@ -158,7 +158,7 @@ final class WordStore: ObservableObject {
         do {
             try encoder.encode(words).write(to: fileURL, options: .atomic)
         } catch {
-            NSLog("Slovo: failed to save the dictionary: \(error)")
+            NSLog("Slova: failed to save the dictionary: \(error)")
         }
     }
 

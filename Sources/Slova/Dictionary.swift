@@ -28,7 +28,7 @@ final class DictionaryWindowController: NSObject, NSWindowDelegate {
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
-        window.title = "Slovo"
+        window.title = "Slova"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
@@ -37,7 +37,7 @@ final class DictionaryWindowController: NSObject, NSWindowDelegate {
         window.contentView = NSHostingView(rootView: DictionaryView())
         window.delegate = self
         window.center()
-        window.setFrameAutosaveName("SlovoDictionary")
+        window.setFrameAutosaveName("SlovaDictionary")
         self.window = window
         return window
     }
@@ -118,7 +118,7 @@ struct DictionaryView: View {
             EditWordSheet(word: word)
         }
         .translationTask(downloadConfig) { session in
-            do { try await session.prepareTranslation() } catch { NSLog("Slovo: \(error)") }
+            do { try await session.prepareTranslation() } catch { NSLog("Slova: \(error)") }
             if let pair = translator.pendingDownload { _ = await translator.status(for: pair, refresh: true) }
         }
         .task { await checkMainPair() }
@@ -130,7 +130,7 @@ struct DictionaryView: View {
         HStack(alignment: .center, spacing: 14) {
             IconTile(symbol: "character.book.closed.fill", size: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Slovo")
+                Text(verbatim: "Slova")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
                 Text(L10n.Dictionary.subtitle)
                     .font(.system(size: 13))

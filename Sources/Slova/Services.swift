@@ -53,7 +53,7 @@ enum Speaker {
     }
 }
 
-/// The "Add to Slovo Dictionary" context-menu item (macOS Services).
+/// The "Add to Slova Dictionary" context-menu item (macOS Services).
 final class ServiceProvider: NSObject {
     @objc func addWord(_ pboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard let raw = pboard.string(forType: .string), let text = TextCleaner.clean(raw) else {

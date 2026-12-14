@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Renders the README screenshots with demo data:
-///   Slovo --render-docs <output-folder> [-AppleLanguages "(uk)"]
+///   Slova --render-docs <output-folder> [-AppleLanguages "(uk)"]
 /// Windows are drawn off-screen into PNGs, so no screen-recording permission is needed.
 @MainActor
 enum DocsRenderer {
@@ -10,12 +10,12 @@ enum DocsRenderer {
     nonisolated(unsafe) static var isRendering = false
 
     static func run(output: URL) {
-        let demoDir = FileManager.default.temporaryDirectory.appendingPathComponent("slovo-docs-\(UUID().uuidString)")
+        let demoDir = FileManager.default.temporaryDirectory.appendingPathComponent("slova-docs-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: demoDir, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         writeDemoWords(to: demoDir.appendingPathComponent("words.json"))
         WordStore.directoryOverride = demoDir
-        let suite = "slovo-docs-\(UUID().uuidString)"
+        let suite = "slova-docs-\(UUID().uuidString)"
         AppSettings.defaultsOverride = UserDefaults(suiteName: suite)
         AppSettings.shared.targetLanguage = "uk"
         isRendering = true
@@ -39,11 +39,11 @@ enum DocsRenderer {
     private static func renderAll(to output: URL) {
         // 1. Dictionary window (all words)
         let dictionary = capture(DictionaryView(initialFilter: .all), size: NSSize(width: 760, height: 820))
-        save(framedWindow(dictionary, title: "Slovo"), to: output.appendingPathComponent("dictionary.png"))
+        save(framedWindow(dictionary, title: "Slova"), to: output.appendingPathComponent("dictionary.png"))
 
         // 2. Self-test mode (translations hidden)
         let selfTest = capture(DictionaryView(initialFilter: .toLearn, hideTranslations: true), size: NSSize(width: 760, height: 690))
-        save(framedWindow(selfTest, title: "Slovo"), to: output.appendingPathComponent("self-test.png"))
+        save(framedWindow(selfTest, title: "Slova"), to: output.appendingPathComponent("self-test.png"))
 
         // 4. Settings
         let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 660))
@@ -193,7 +193,7 @@ enum DocsRenderer {
             textShadow.shadowBlurRadius = 12
             textShadow.shadowOffset = NSSize(width: 0, height: -4)
 
-            NSAttributedString(string: "Slovo", attributes: [
+            NSAttributedString(string: "Slova", attributes: [
                 .font: rounded(132, .heavy), .foregroundColor: NSColor.white, .shadow: textShadow,
             ]).draw(at: NSPoint(x: textX, y: 330))
 

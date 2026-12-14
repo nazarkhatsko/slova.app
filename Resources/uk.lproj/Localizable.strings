@@ -1,4 +1,4 @@
-/* Українська. Ключі — у Sources/Slovo/Strings.swift, англійський шаблон — en.lproj/Localizable.strings.
+/* Українська. Ключі — у Sources/Slova/Strings.swift, англійський шаблон — en.lproj/Localizable.strings.
    Перевірка повноти: python3 scripts/strings.py --check */
 
 /* menu */
@@ -8,9 +8,9 @@
 "menu.selectionReady" = "⌃⌥W бере виділене слово ✓";
 "menu.allowSelection" = "Дозволити ⌃⌥W брати виділене слово…";
 "menu.settings" = "Налаштування…";
-"menu.about" = "Про Slovo";
-"menu.hide" = "Сховати Slovo";
-"menu.quit" = "Вийти зі Slovo";
+"menu.about" = "Про Slova";
+"menu.hide" = "Сховати Slova";
+"menu.quit" = "Вийти зі Slova";
 "menu.file" = "Файл";
 "menu.newWord" = "Нове слово…";
 "menu.closeWindow" = "Закрити вікно";
@@ -21,7 +21,7 @@
 "menu.copy" = "Копіювати";
 "menu.paste" = "Вставити";
 "menu.selectAll" = "Виділити все";
-"menu.tooltip" = "Slovo — словник";
+"menu.tooltip" = "Slova — словник";
 
 /* service */
 "service.noSelection" = "Виділіть слово, щоб додати його до словника.";
@@ -100,7 +100,7 @@
 "settings.title" = "Налаштування";
 "settings.section.languages" = "Слова та переклад";
 "settings.wordLanguage" = "Мова нових слів";
-"settings.wordLanguage.footer" = "Slovo визначає мову кожного нового слова. Оберіть мову, щоб завжди використовувати її. Для окремого слова мову можна змінити у вікні додавання.";
+"settings.wordLanguage.footer" = "Slova визначає мову кожного нового слова. Оберіть мову, щоб завжди використовувати її. Для окремого слова мову можна змінити у вікні додавання.";
 "settings.translateInto" = "Перекладати на";
 "settings.packs" = "Офлайн-пакет";
 "settings.packs.manage" = "Керувати в Системних параметрах…";
@@ -110,8 +110,8 @@
 "settings.section.interface" = "Інтерфейс";
 "settings.appLanguage" = "Мова застосунку";
 "settings.appLanguage.system" = "Автоматично (%@)";
-"settings.appLanguage.footer" = "Типово Slovo використовує мову вашого Mac.";
-"settings.restartNeeded" = "Перезапустіть Slovo, щоб змінити мову.";
+"settings.appLanguage.footer" = "Типово Slova використовує мову вашого Mac.";
+"settings.restartNeeded" = "Перезапустіть Slova, щоб змінити мову.";
 "settings.restart" = "Перезапустити";
 "settings.section.general" = "Загальні";
 "settings.launchAtLogin" = "Запускати під час входу";

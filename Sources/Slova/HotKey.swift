@@ -23,7 +23,7 @@ final class HotKeyCenter {
             GetApplicationEventTarget(), 0, &ref
         )
         guard status == noErr, let ref else {
-            NSLog("Slovo: failed to register hotkey (status \(status))")
+            NSLog("Slova: failed to register hotkey (status \(status))")
             return false
         }
         refs.append(ref)

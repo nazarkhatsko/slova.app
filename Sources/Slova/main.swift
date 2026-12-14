@@ -8,6 +8,8 @@ MainActor.assumeIsolated {
         DocsRenderer.run(output: URL(fileURLWithPath: path))
     }
 
+    LegacyMigration.run() // dictionary and settings from the app's old name, "Slovo"
+
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate

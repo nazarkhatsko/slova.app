@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="docs/images/uk/banner.jpg" alt="Slovo — поповнюй словник будь-якою мовою, слово за словом" width="100%">
+<img src="docs/images/uk/banner.jpg" alt="Slova — поповнюй словник будь-якою мовою, слово за словом" width="100%">
 
 <br>
 
-<img src="docs/images/icon.png" alt="Іконка Slovo" width="96">
+<img src="docs/images/icon.png" alt="Іконка Slova" width="96">
 
-# Slovo
+# Slova
 
 **Маленький застосунок у рядку меню macOS, який перетворює кожне нове іноземне слово на твій словниковий запас — будь-якою мовою.**
 
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-5B5BF7?style=for-the-badge&logo=apple&logoColor=white)](#-вимоги)
 [![Swift 6](https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white)](Package.swift)
-[![Реліз](https://img.shields.io/github/v/release/nazarkhatsko/Slovo?style=for-the-badge&color=9B5CF6&label=реліз)](https://github.com/nazarkhatsko/Slovo/releases)
-[![Збірка](https://img.shields.io/github/actions/workflow/status/nazarkhatsko/Slovo/ci.yml?branch=main&style=for-the-badge&label=збірка&color=22C58B)](https://github.com/nazarkhatsko/Slovo/actions)
+[![Реліз](https://img.shields.io/github/v/release/nazarkhatsko/slova.app?style=for-the-badge&color=9B5CF6&label=реліз)](https://github.com/nazarkhatsko/slova.app/releases)
+[![Збірка](https://img.shields.io/github/actions/workflow/status/nazarkhatsko/slova.app/ci.yml?branch=main&style=for-the-badge&label=збірка&color=22C58B)](https://github.com/nazarkhatsko/slova.app/actions)
 
 [English](README.md) · **Українська**
 
@@ -24,13 +24,13 @@
 ## 🚀 Встановлення однією командою
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/Slovo/main/scripts/remote-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/slova.app/main/scripts/remote-install.sh | bash
 ```
 
 Завантажує останній реліз, встановлює його в `~/Applications`, вмикає пункт контекстного меню й запускає застосунок. Щоб оновитися, просто виконайте команду ще раз.
 
 > [!TIP]
-> Хочете звичний інсталятор? Завантажте **`Slovo-<версія>.dmg`** зі сторінки [Releases](https://github.com/nazarkhatsko/Slovo/releases) і перетягніть Slovo в *Applications*.
+> Хочете звичний інсталятор? Завантажте **`Slova-<версія>.dmg`** зі сторінки [Releases](https://github.com/nazarkhatsko/slova.app/releases) і перетягніть Slova в *Applications*.
 > Застосунок не нотаризовано, тож уперше відкрийте його через правий клік → **Відкрити**.
 
 ---
@@ -101,8 +101,8 @@ curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/Slovo/main/scripts/rem
 | 🌐 **Офлайн-переклад** | Усі пари, які підтримує Apple Translation — англійська, іспанська, німецька, французька, італійська, португальська, польська, українська, японська, китайська та інші — прямо на твоєму Mac. Нічого нікуди не надсилається. |
 | 🔊 **Вимова** | Послухай будь-яке слово одним кліком — мовою цього слова. |
 | 🫥 **Не заважає** | Живе в рядку меню, без іконки в Dock, може запускатися разом із системою. |
-| 🗣 **Інтерфейс англійською та українською** | Обирається автоматично за мовою Mac або в Налаштуваннях. [Нові переклади вітаються](#-переклад-slovo)! |
-| 💾 **Твої дані — просто й прозоро** | Один JSON-файл: `~/Library/Application Support/Slovo/words.json`. |
+| 🗣 **Інтерфейс англійською та українською** | Обирається автоматично за мовою Mac або в Налаштуваннях. [Нові переклади вітаються](#-переклад-slova)! |
+| 💾 **Твої дані — просто й прозоро** | Один JSON-файл: `~/Library/Application Support/Slova/words.json`. |
 
 ---
 
@@ -117,11 +117,11 @@ curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/Slovo/main/scripts/rem
 | <kbd>⌘</kbd> <kbd>,</kbd> | Налаштування |
 
 > [!IMPORTANT]
-> Щоб <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> брав **виділене** слово, один раз дозвольте Slovo в
+> Щоб <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> брав **виділене** слово, один раз дозвольте Slova в
 > **Системні параметри → Конфіденційність і безпека → Універсальний доступ**. macOS запитає про це під час першого натискання.
 
 > [!NOTE]
-> Для автоперекладу потрібен офлайн-пакет для кожної пари мов, наприклад іспанська → українська. Slovo сам запропонує його завантажити — натисніть **Завантажити** у вікні словника або в Налаштуваннях. Для кожної пари це потрібно лише раз.
+> Для автоперекладу потрібен офлайн-пакет для кожної пари мов, наприклад іспанська → українська. Slova сам запропонує його завантажити — натисніть **Завантажити** у вікні словника або в Налаштуваннях. Для кожної пари це потрібно лише раз.
 
 ---
 
@@ -135,8 +135,8 @@ curl -fsSL https://raw.githubusercontent.com/nazarkhatsko/Slovo/main/scripts/rem
 ## 🛠 Збірка з вихідного коду
 
 ```bash
-git clone https://github.com/nazarkhatsko/Slovo.git
-cd Slovo
+git clone https://github.com/nazarkhatsko/slova.app.git
+cd slova.app
 make install
 ```
 
@@ -146,7 +146,7 @@ make install
 | Команда | Що робить |
 |---|---|
 | `make install` | Зібрати, встановити в `~/Applications` і запустити |
-| `make build` | Зібрати `build/Slovo.app` |
+| `make build` | Зібрати `build/Slova.app` |
 | `make run` | Зібрати й запустити з `build/` |
 | `make package` | Релізні ZIP + DMG у `build/dist/` |
 | `make screenshots` | Перегенерувати зображення для README (демо-дані) |
@@ -162,7 +162,7 @@ make install
 <summary><b>📦 Випуск релізу (GitHub Actions)</b></summary>
 
 - **CI** — [`ci.yml`](.github/workflows/ci.yml) збирає кожен push у `main` і кожен pull request.
-- **Release** — [`release.yml`](.github/workflows/release.yml) запускається, коли пушиться тег `v*` або публікується реліз. Збирає універсальний застосунок і додає до релізу `Slovo-<версія>.zip`, `Slovo-<версія>.dmg` та `SHA256SUMS.txt`.
+- **Release** — [`release.yml`](.github/workflows/release.yml) запускається, коли пушиться тег `v*` або публікується реліз. Збирає універсальний застосунок і додає до релізу `Slova-<версія>.zip`, `Slova-<версія>.dmg` та `SHA256SUMS.txt`.
 
 ```bash
 git tag v1.0.0
@@ -178,17 +178,17 @@ git push origin v1.0.0
 
 | Шлях | Призначення |
 |---|---|
-| `Sources/Slovo/AppDelegate.swift` | Іконка в рядку меню, гарячі клавіші, сервіс контекстного меню |
-| `Sources/Slovo/QuickAdd.swift` | Плаваюче вікно додавання та автопереклад |
-| `Sources/Slovo/Dictionary.swift` | Вікно словника з чек-листом |
-| `Sources/Slovo/Settings.swift` | Вікно налаштувань |
-| `Sources/Slovo/Languages.swift` | Пари мов, назви, визначення мови, налаштування |
-| `Sources/Slovo/Strings.swift` | Усі рядки інтерфейсу за ключами (`L10n`) |
-| `Sources/Slovo/SelectionReader.swift` | Читання виділеного тексту з інших програм |
-| `Sources/Slovo/WordStore.swift` | Модель і збереження |
-| `Sources/Slovo/Services.swift` | Доступність перекладача, вимова, обробник служби |
-| `Sources/Slovo/Theme.swift` | Кольори, скло, тіні, кнопки |
-| `Sources/Slovo/DocsRenderer.swift` | Генерація зображень для README |
+| `Sources/Slova/AppDelegate.swift` | Іконка в рядку меню, гарячі клавіші, сервіс контекстного меню |
+| `Sources/Slova/QuickAdd.swift` | Плаваюче вікно додавання та автопереклад |
+| `Sources/Slova/Dictionary.swift` | Вікно словника з чек-листом |
+| `Sources/Slova/Settings.swift` | Вікно налаштувань |
+| `Sources/Slova/Languages.swift` | Пари мов, назви, визначення мови, налаштування |
+| `Sources/Slova/Strings.swift` | Усі рядки інтерфейсу за ключами (`L10n`) |
+| `Sources/Slova/SelectionReader.swift` | Читання виділеного тексту з інших програм |
+| `Sources/Slova/WordStore.swift` | Модель і збереження |
+| `Sources/Slova/Services.swift` | Доступність перекладача, вимова, обробник служби |
+| `Sources/Slova/Theme.swift` | Кольори, скло, тіні, кнопки |
+| `Sources/Slova/DocsRenderer.swift` | Генерація зображень для README |
 | `Resources/*.lproj` | Переклади інтерфейсу (`Localizable.strings`, множини в `.stringsdict`) |
 | `scripts/` | Збірка, пакування, встановлення, видалення, іконка, скриншоти, перевірка рядків |
 | `.github/workflows/` | CI-збірка та релізні бандли за тегом |
@@ -197,9 +197,9 @@ git push origin v1.0.0
 
 ---
 
-## 🌐 Переклад Slovo
+## 🌐 Переклад Slova
 
-Кожен рядок інтерфейсу має сталий ключ у [`Strings.swift`](Sources/Slovo/Strings.swift), а англійський текст — типове значення. Щоб додати мову інтерфейсу, наприклад іспанську:
+Кожен рядок інтерфейсу має сталий ключ у [`Strings.swift`](Sources/Slova/Strings.swift), а англійський текст — типове значення. Щоб додати мову інтерфейсу, наприклад іспанську:
 
 1. Скопіюйте `Resources/en.lproj` у `Resources/es.lproj` і перекладіть значення в `Localizable.strings`, `Localizable.stringsdict` (множини) та `ServicesMenu.strings`. Залиште `%@` і `%lld` як є.
 2. Додайте `es` до `CFBundleLocalizations` у [`Resources/Info.plist`](Resources/Info.plist).
@@ -229,8 +229,8 @@ git push origin v1.0.0
 <summary><b>Видалення</b></summary>
 
 ```bash
-rm -rf ~/Applications/Slovo.app                 # застосунок
-rm -rf ~/Library/Application\ Support/Slovo     # ваш словник (необов'язково)
+rm -rf ~/Applications/Slova.app                 # застосунок
+rm -rf ~/Library/Application\ Support/Slova     # ваш словник (необов'язково)
 ```
 
 </details>

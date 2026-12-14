@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Slovo.app into the build/ folder.
+# Builds Slova.app into the build/ folder.
 #   CONFIG=debug ./scripts/build.sh             — debug build
 #   SIGN_IDENTITY="Developer ID Application: …" — sign with your own certificate (ad-hoc by default)
 #   VERSION=1.2.0 ./scripts/build.sh            — app version
@@ -7,7 +7,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Slovo"
+APP_NAME="Slova"
 CONFIG="${CONFIG:-release}"
 VERSION="${VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
@@ -50,7 +50,7 @@ echo "▸ Signing ($([[ "$SIGN_IDENTITY" == "-" ]] && echo ad-hoc || echo "$SIGN
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
     # A stable designated requirement, so macOS keeps the Accessibility permission across rebuilds.
     codesign --force --options runtime --timestamp=none --sign - \
-        --requirements '=designated => identifier "local.slovo.app"' "$APP"
+        --requirements '=designated => identifier "local.slova.app"' "$APP"
 else
     codesign --force --options runtime --timestamp=none --sign "$SIGN_IDENTITY" "$APP"
 fi

@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 "$ROOT/scripts/build.sh"
 
-BIN="$ROOT/build/Slovo.app/Contents/MacOS/Slovo"
+BIN="$ROOT/build/Slova.app/Contents/MacOS/Slova"
 for lang in en uk; do
     echo "▸ Rendering screenshots ($lang)…"
     "$BIN" --render-docs "$ROOT/docs/images/$lang" -AppleLanguages "($lang)"

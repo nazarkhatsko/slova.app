@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds Slovo.app and packs it for distribution into build/dist/:
-#   Slovo-<version>.zip  — used by the one-line installer (scripts/remote-install.sh)
-#   Slovo-<version>.dmg  — drag-and-drop disk image
+# Builds Slova.app and packs it for distribution into build/dist/:
+#   Slova-<version>.zip  — used by the one-line installer (scripts/remote-install.sh)
+#   Slova-<version>.dmg  — drag-and-drop disk image
 #   SHA256SUMS.txt       — checksums
 # Accepts the same variables as build.sh (VERSION, ARCHS, SIGN_IDENTITY, …).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="Slovo"
+APP_NAME="Slova"
 VERSION="${VERSION:-1.0.0}"
 export VERSION
 

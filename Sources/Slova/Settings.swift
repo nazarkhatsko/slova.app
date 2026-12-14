@@ -40,7 +40,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     }
 }
 
-/// Slovo lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
+/// Slova lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
 @MainActor
 enum AppActivation {
     static func windowOpened() { NSApp.setActivationPolicy(.regular) }
@@ -168,7 +168,7 @@ struct SettingsView: View {
         .task(id: mainPair) { packStatus = await translator.status(for: mainPair, refresh: true) }
         .task { await translator.loadSupportedLanguages() }
         .translationTask(downloadConfig) { session in
-            do { try await session.prepareTranslation() } catch { NSLog("Slovo: \(error)") }
+            do { try await session.prepareTranslation() } catch { NSLog("Slova: \(error)") }
             packStatus = await translator.status(for: mainPair, refresh: true)
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

@@ -1,14 +1,14 @@
 .PHONY: build debug run install uninstall dist package screenshots strings clean
 
-build:          ## Build build/Slovo.app (release)
+build:          ## Build build/Slova.app (release)
 	./scripts/build.sh
 
 debug:          ## Debug build
 	CONFIG=debug ./scripts/build.sh
 
 run: build      ## Build and run from the build/ folder
-	-pkill -x Slovo; sleep 0.3
-	open build/Slovo.app
+	-pkill -x Slova; sleep 0.3
+	open build/Slova.app
 
 install:        ## Build, install into ~/Applications and launch
 	./scripts/install.sh

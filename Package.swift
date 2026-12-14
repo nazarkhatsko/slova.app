@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Slovo",
+    name: "Slova",
     platforms: [.macOS(.v15)],
     targets: [
         .executableTarget(
-            name: "Slovo",
-            path: "Sources/Slovo"
+            name: "Slova",
+            path: "Sources/Slova"
         )
     ],
     swiftLanguageModes: [.v5]

@@ -499,7 +499,7 @@ struct QuickAddView: View {
                 model.translationIsAuto = true
             }
         } catch {
-            NSLog("Slovo: translation failed: \(error)")
+            NSLog("Slova: translation failed: \(error)")
         }
     }
 
