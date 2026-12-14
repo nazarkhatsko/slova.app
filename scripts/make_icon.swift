@@ -32,57 +32,58 @@ func render(_ px: Int) -> Data {
     shape.fill()
     ctx.restoreGState()
 
-    // Main gradient: indigo → violet → pink
-    NSGradient(colors: [color(0.40, 0.40, 1.0), color(0.60, 0.34, 0.96), color(0.93, 0.40, 0.66)])!
-        .draw(in: shape, angle: -55)
+    // Main gradient: indigo → violet (top-left to bottom-right)
+    let gradient = NSGradient(colors: [color(0.43, 0.43, 1.0), color(0.55, 0.38, 0.98), color(0.66, 0.36, 0.94)])!
+    gradient.draw(in: shape, angle: -45)
 
     // Glossy highlight at the top
     ctx.saveGState()
     shape.addClip()
     let gloss = NSBezierPath(ovalIn: NSRect(x: body.minX - body.width * 0.25, y: body.midY,
                                             width: body.width * 1.5, height: body.height * 0.95))
-    NSGradient(colors: [color(1, 1, 1, 0.28), color(1, 1, 1, 0)])!.draw(in: gloss, angle: -90)
+    NSGradient(colors: [color(1, 1, 1, 0.22), color(1, 1, 1, 0)])!.draw(in: gloss, angle: -90)
     ctx.restoreGState()
 
     // Thin light border
-    color(1, 1, 1, 0.25).setStroke()
+    color(1, 1, 1, 0.28).setStroke()
     let border = NSBezierPath(roundedRect: body.insetBy(dx: s * 0.003, dy: s * 0.003), xRadius: radius, yRadius: radius)
     border.lineWidth = max(1, s * 0.006)
     border.stroke()
 
-    // "Aa" glyph
-    let base = NSFont.systemFont(ofSize: s * 0.37, weight: .heavy)
-    let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: s * 0.37) } ?? base
+    // Book with an "A" — a white closed book; the cover panel shows the gradient through it.
+    let bw = s * 0.40, bh = s * 0.50
+    let book = NSRect(x: (s - bw) / 2 + s * 0.005, y: (s - bh) / 2 - s * 0.005, width: bw, height: bh)
+    let lw = s * 0.042                       // stroke weight of the glyph
+    let spine = book.minX + bw * 0.20        // right edge of the spine
+    let footTop = book.minY + bh * 0.17      // top edge of the page block at the bottom
+
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.012), blur: s * 0.03, color: color(0.15, 0.05, 0.45, 0.40).cgColor)
+    NSColor.white.setFill()
+    NSBezierPath(roundedRect: book, xRadius: s * 0.05, yRadius: s * 0.05).fill()
+    ctx.restoreGState()
+
+    // Cover panel: cut out of the white book, filled with the background gradient
+    let panel = NSRect(x: spine, y: footTop, width: book.maxX - lw - spine, height: book.maxY - lw - footTop)
+    let panelPath = NSBezierPath(roundedRect: panel, xRadius: s * 0.022, yRadius: s * 0.022)
+    // Page edge: the gap between the cover and the page block, from the spine to the right edge
+    let pages = NSRect(x: spine, y: book.minY + bh * 0.085, width: book.maxX - spine, height: lw * 0.55)
+    let pagesPath = NSBezierPath(roundedRect: pages, xRadius: lw * 0.27, yRadius: lw * 0.27)
+    for cut in [panelPath, pagesPath] {
+        ctx.saveGState()
+        cut.addClip()
+        gradient.draw(in: shape, angle: -45)
+        ctx.restoreGState()
+    }
+
+    // The "A" on the cover
+    let base = NSFont.systemFont(ofSize: bh * 0.46, weight: .heavy)
+    let font = base.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: bh * 0.46) } ?? base
     let para = NSMutableParagraphStyle()
     para.alignment = .center
-    let text = NSAttributedString(string: "Aa", attributes: [.font: font, .foregroundColor: NSColor.white, .paragraphStyle: para])
-    let size = text.size()
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.01), blur: s * 0.025, color: color(0.15, 0.05, 0.4, 0.45).cgColor)
-    text.draw(in: NSRect(x: body.minX, y: body.midY - size.height / 2 + s * 0.035, width: body.width, height: size.height))
-    ctx.restoreGState()
-
-    // Checkmark badge (learned)
-    let r = s * 0.115
-    let center = CGPoint(x: body.maxX - r * 1.15, y: body.minY + r * 1.15)
-    let badge = NSBezierPath(ovalIn: NSRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.006), blur: s * 0.02, color: color(0, 0.2, 0.15, 0.4).cgColor)
-    NSGradient(colors: [color(0.18, 0.84, 0.60), color(0.08, 0.66, 0.76)])!.draw(in: badge, angle: -60)
-    ctx.restoreGState()
-    color(1, 1, 1, 0.9).setStroke()
-    badge.lineWidth = max(1, s * 0.012)
-    badge.stroke()
-    let check = NSBezierPath()
-    check.move(to: CGPoint(x: center.x - r * 0.45, y: center.y + r * 0.02))
-    check.line(to: CGPoint(x: center.x - r * 0.10, y: center.y - r * 0.33))
-    check.line(to: CGPoint(x: center.x + r * 0.48, y: center.y + r * 0.35))
-    check.lineWidth = max(1.5, s * 0.022)
-    check.lineCapStyle = .round
-    check.lineJoinStyle = .round
-    NSColor.white.setStroke()
-    check.stroke()
-
+    let letter = NSAttributedString(string: "A", attributes: [.font: font, .foregroundColor: NSColor.white, .paragraphStyle: para])
+    let lh = letter.size().height
+    letter.draw(in: NSRect(x: panel.minX, y: panel.midY - lh / 2 + bh * 0.015, width: panel.width, height: lh))
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
 }
