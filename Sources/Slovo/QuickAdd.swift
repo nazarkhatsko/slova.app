@@ -20,7 +20,7 @@ final class QuickAddController: NSObject, NSWindowDelegate {
     private var panel: KeyablePanel?
     private var generation = 0
 
-    private static let size = NSSize(width: 560, height: 470)
+    private static let size = NSSize(width: 560, height: 520)
 
     func show(prefill: String?) {
         let panel = self.panel ?? makePanel()
@@ -119,6 +119,17 @@ final class QuickAddModel: ObservableObject {
     @Published var outcome: Outcome = .none
     @Published var focusToken = 0
 
+    /// Languages of this word and its translation.
+    @Published var pair = LanguagePair(source: "en", target: "uk")
+    /// The word language was guessed (shows an "auto" tag).
+    @Published var sourceDetected = false
+    /// The user chose the languages for this word by hand: stop detecting.
+    @Published var pairLocked = false
+    /// Whether Apple Translation can translate `pair` on this Mac.
+    @Published var pairStatus: LanguageAvailability.Status?
+    /// A language menu is open (the panel must not hide when it takes focus).
+    var isChoosingLanguage = false
+
     func prepare(term: String) {
         self.term = term
         translation = ""
@@ -127,6 +138,54 @@ final class QuickAddModel: ObservableObject {
         translationIsAuto = false
         isTranslating = false
         outcome = .none
+        pairLocked = false
+        pairStatus = nil
+        detectPair()
+    }
+
+    /// Picks the languages for the current word from Settings (fixed or detected).
+    func detectPair() {
+        guard !pairLocked else { return }
+        let settings = AppSettings.shared
+        var priors = WordStore.shared.sourceLanguageWeights
+        priors[settings.lastSourceLanguage, default: 0] += 0.3
+        let text = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        let result = settings.pair(for: text.isEmpty ? " " : text,
+                                   candidates: TranslatorState.shared.supportedLanguages, priors: priors)
+        if result.pair != pair { pair = result.pair }
+        sourceDetected = result.detected && !text.isEmpty
+    }
+
+    func setSource(_ code: String) {
+        pairLocked = true
+        sourceDetected = false
+        pair = LanguagePair(source: code, target: code == pair.target ? AppSettings.shared.target(avoiding: code) : pair.target)
+    }
+
+    func setTarget(_ code: String) {
+        pairLocked = true
+        if code == pair.source {
+            // Picking the word's own language as the target swaps the pair.
+            sourceDetected = false
+            pair = LanguagePair(source: pair.target, target: code)
+        } else {
+            pair.target = code
+        }
+    }
+
+    func swap() {
+        pairLocked = true
+        sourceDetected = false
+        pair = LanguagePair(source: pair.target, target: pair.source)
+        if translationIsAuto || !translationEdited {
+            translation = ""
+            translationIsAuto = false
+        }
+    }
+
+    func detectAgain() {
+        pairLocked = false
+        detectPair()
     }
 }
 
@@ -145,21 +204,22 @@ struct QuickAddView: View {
     @State private var debounce: Task<Void, Never>?
 
     private var trimmedTerm: String { model.term.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var existing: Word? { store.word(matching: trimmedTerm) }
+    private var existing: Word? { store.word(matching: trimmedTerm, language: model.pair.source) }
 
     var body: some View {
         VStack(spacing: 0) {
             card
             Spacer(minLength: 0)
         }
-        .frame(width: 560, height: 470, alignment: .top)
+        .frame(width: 560, height: 520, alignment: .top)
         .translationTask(config) { session in
             await translate(with: session)
         }
         .onChange(of: model.term) { _, _ in scheduleTranslation() }
+        .onChange(of: model.pair) { _, _ in scheduleTranslation(immediate: true, redetect: false) }
         .onChange(of: model.focusToken) { _, _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focus = .term }
-            Task { await translator.refresh() }
+            Task { await translator.loadSupportedLanguages() }
             scheduleTranslation(immediate: true)
         }
         .onExitCommand(perform: onClose)
@@ -185,43 +245,47 @@ struct QuickAddView: View {
         HStack(spacing: 12) {
             IconTile(symbol: "character.book.closed.fill", size: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Add a Word")
+                Text(L10n.QuickAdd.title)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
-                Text("to your dictionary")
+                Text(L10n.QuickAdd.subtitle)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            KeyHint(key: "⏎", label: "save")
-            KeyHint(key: "esc", label: "close")
+            KeyHint(key: "⏎", label: L10n.QuickAdd.hintSave)
+            KeyHint(key: "esc", label: L10n.QuickAdd.hintClose)
         }
     }
 
     private var fields: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                TextField("English word", text: $model.term)
+                TextField(L10n.QuickAdd.wordPlaceholder, text: $model.term)
                     .textFieldStyle(.plain)
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
                     .focused($focus, equals: .term)
                     .onSubmit(save)
                 if !trimmedTerm.isEmpty {
-                    Button { Speaker.say(trimmedTerm) } label: { Image(systemName: "speaker.wave.2.fill") }
+                    Button { Speaker.say(trimmedTerm, language: model.pair.source) } label: { Image(systemName: "speaker.wave.2.fill") }
                         .buttonStyle(IconButtonStyle())
-                        .help("Pronounce")
+                        .help(L10n.Common.pronounce)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+
+            languageBar
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
 
             Divider().opacity(0.6)
 
             HStack(spacing: 10) {
-                Image(systemName: "globe.europe.africa.fill")
-                    .foregroundStyle(Palette.accent)
-                    .frame(width: 18)
-                TextField("Ukrainian translation", text: translationBinding)
+                LanguageBadge(code: model.pair.target, size: 9)
+                    .frame(width: 26)
+                TextField(L10n.QuickAdd.translationPlaceholder, text: translationBinding)
                     .textFieldStyle(.plain)
                     .font(.system(size: 17))
                     .focused($focus, equals: .translation)
@@ -231,7 +295,7 @@ struct QuickAddView: View {
                 } else if model.translationIsAuto {
                     Image(systemName: "sparkles")
                         .foregroundStyle(Palette.accent)
-                        .help("Translated automatically (offline, Apple Translation)")
+                        .help(L10n.QuickAdd.autoTranslated)
                 }
             }
             .padding(.horizontal, 16)
@@ -242,8 +306,8 @@ struct QuickAddView: View {
             HStack(spacing: 10) {
                 Image(systemName: "text.quote")
                     .foregroundStyle(.secondary)
-                    .frame(width: 18)
-                TextField("Example or note — optional", text: $model.note)
+                    .frame(width: 26)
+                TextField(L10n.QuickAdd.notePlaceholder, text: $model.note)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
                     .focused($focus, equals: .note)
@@ -257,28 +321,61 @@ struct QuickAddView: View {
         .animation(.easeOut(duration: 0.15), value: trimmedTerm.isEmpty)
     }
 
+    /// "ES Іспанська [auto] ⇄ UK Українська"
+    private var languageBar: some View {
+        HStack(spacing: 6) {
+            LanguageMenu(
+                selection: Binding(get: { model.pair.source }, set: { model.setSource($0) }),
+                languages: translator.supportedLanguages,
+                detected: model.sourceDetected,
+                onDetect: { model.detectAgain() })
+            Button { model.swap() } label: {
+                Image(systemName: "arrow.left.arrow.right")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(Color.primary.opacity(0.06)))
+            }
+            .buttonStyle(.plain)
+            .help(L10n.QuickAdd.swap)
+            LanguageMenu(
+                selection: Binding(get: { model.pair.target }, set: { model.setTarget($0) }),
+                languages: translator.supportedLanguages)
+            Spacer(minLength: 0)
+        }
+        .background(MenuTrackingObserver { model.isChoosingLanguage = $0 })
+    }
+
     @ViewBuilder
     private var statusLine: some View {
         if let existing {
             Label {
                 if existing.translation.isEmpty {
-                    Text("Already in your dictionary. Saving will add the translation.")
+                    Text(L10n.QuickAdd.existsNoTranslation)
                 } else if existing.learned {
-                    Text("Already in your dictionary: “\(existing.translation)” · learned")
+                    Text(L10n.QuickAdd.existsLearned(existing.translation))
                 } else {
-                    Text("Already in your dictionary: “\(existing.translation)”")
+                    Text(L10n.QuickAdd.exists(existing.translation))
                 }
             } icon: {
                 Image(systemName: "exclamationmark.circle.fill")
             }
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(Palette.amber)
-        } else if translator.needsDownload {
-            Button(action: onOpenDictionary) {
-                Label("Auto-translation is off — download the language pack", systemImage: "arrow.down.circle")
+        } else if model.pairStatus == .supported {
+            Button {
+                translator.pendingDownload = model.pair
+                onOpenDictionary()
+            } label: {
+                Label(L10n.QuickAdd.packMissing(Languages.name(model.pair.source), Languages.name(model.pair.target)),
+                      systemImage: "arrow.down.circle")
                     .font(.system(size: 12, weight: .medium))
             }
             .buttonStyle(.link)
+        } else if model.pairStatus == .unsupported {
+            Label(L10n.QuickAdd.packUnsupported, systemImage: "info.circle")
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -286,13 +383,14 @@ struct QuickAddView: View {
         HStack {
             HStack(spacing: 6) {
                 Circle().fill(Palette.mint).frame(width: 7, height: 7)
-                Text("Words: \(store.words.count) · learned: \(store.learnedCount)")
+                Text(L10n.QuickAdd.footer(words: store.words.count, learned: store.learnedCount))
             }
             .font(.system(size: 12))
             .foregroundStyle(.secondary)
             Spacer()
             Button(action: save) {
-                Label(existing == nil ? LocalizedStringKey("Add") : LocalizedStringKey("Update"), systemImage: existing == nil ? "plus" : "arrow.triangle.2.circlepath")
+                Label(existing == nil ? L10n.QuickAdd.add : L10n.QuickAdd.update,
+                      systemImage: existing == nil ? "plus" : "arrow.triangle.2.circlepath")
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(trimmedTerm.isEmpty)
@@ -329,7 +427,7 @@ struct QuickAddView: View {
                     .frame(width: 64, height: 64)
                     .overlay(Image(systemName: "checkmark").font(.system(size: 28, weight: .bold)).foregroundStyle(.white))
                     .shadow(color: Palette.mint.opacity(0.5), radius: 14, y: 6)
-                Text(model.outcome == .added ? LocalizedStringKey("Added to your dictionary") : LocalizedStringKey("Word updated"))
+                Text(model.outcome == .added ? L10n.QuickAdd.added : L10n.QuickAdd.updated)
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
                 Text(trimmedTerm).foregroundStyle(.secondary)
             }
@@ -350,40 +448,53 @@ struct QuickAddView: View {
         )
     }
 
-    private func scheduleTranslation(immediate: Bool = false) {
+    private func scheduleTranslation(immediate: Bool = false, redetect: Bool = true) {
         debounce?.cancel()
-        guard !model.translationEdited else { return }
         guard !trimmedTerm.isEmpty else {
-            model.translation = ""
+            if !model.translationEdited { model.translation = "" }
             model.translationIsAuto = false
-            return
-        }
-        // The word already exists — show its saved translation.
-        if let existing, !existing.translation.isEmpty {
-            model.translation = existing.translation
-            model.translationIsAuto = false
+            model.sourceDetected = false
+            model.pairStatus = nil
             return
         }
         debounce = Task { @MainActor in
-            if !immediate { try? await Task.sleep(for: .milliseconds(350)) }
-            if translator.status == nil { await translator.refresh() }
-            guard !Task.isCancelled, translator.isReady else { return }
-            if config == nil {
-                config = TranslationSession.Configuration(source: TranslatorState.source, target: TranslatorState.target)
-            } else {
+            if !immediate { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled else { return }
+            if redetect { model.detectPair() } // may change the pair → this runs again for the new pair
+            guard !model.translationEdited else { return }
+
+            // The word already exists — show its saved translation.
+            if let existing, !existing.translation.isEmpty, existing.targetLanguage == model.pair.target {
+                model.translation = existing.translation
+                model.translationIsAuto = false
+                return
+            }
+            let pair = model.pair
+            let status = await translator.status(for: pair)
+            guard !Task.isCancelled, pair == model.pair else { return }
+            model.pairStatus = status
+            guard status == .installed else {
+                if model.translationIsAuto { model.translation = ""; model.translationIsAuto = false }
+                return
+            }
+            let next = pair.configuration
+            if config?.source == next.source, config?.target == next.target {
                 config?.invalidate()
+            } else {
+                config = next
             }
         }
     }
 
     private func translate(with session: TranslationSession) async {
         let text = trimmedTerm
+        let pair = model.pair
         guard !text.isEmpty, !model.translationEdited else { return }
         model.isTranslating = true
         defer { model.isTranslating = false }
         do {
             let response = try await session.translate(text)
-            if text == trimmedTerm && !model.translationEdited {
+            if text == trimmedTerm, pair == model.pair, !model.translationEdited {
                 model.translation = response.targetText
                 model.translationIsAuto = true
             }
@@ -394,10 +505,40 @@ struct QuickAddView: View {
 
     private func save() {
         guard !trimmedTerm.isEmpty, model.outcome == .none else { return }
-        let result = store.add(term: trimmedTerm, translation: model.translation, note: model.note)
+        let result = store.add(term: trimmedTerm, translation: model.translation, note: model.note, pair: model.pair)
+        AppSettings.shared.lastSourceLanguage = model.pair.source
         withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
             model.outcome = result == .added ? .added : .updated
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { onClose() }
+    }
+}
+
+/// Reports when a menu (e.g. a language picker) opens or closes, so the floating panel doesn't hide meanwhile.
+private struct MenuTrackingObserver: NSViewRepresentable {
+    var onChange: (Bool) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.observe(onChange)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        private var tokens: [NSObjectProtocol] = []
+
+        func observe(_ onChange: @escaping (Bool) -> Void) {
+            let center = NotificationCenter.default
+            tokens.append(center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in onChange(true) })
+            tokens.append(center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { onChange(false) }
+            })
+        }
+
+        deinit { tokens.forEach(NotificationCenter.default.removeObserver) }
     }
 }

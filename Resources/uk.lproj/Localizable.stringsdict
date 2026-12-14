@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Українські множини: one (1, 21…), few (2–4, 22–24…), many (0, 5–20…), other (дроби). -->
+<plist version="1.0">
+<dict>
+	<key>quickAdd.footer</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@words@ · %#@learned@</string>
+		<key>words</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld слово</string>
+			<key>few</key><string>%lld слова</string>
+			<key>many</key><string>%lld слів</string>
+			<key>other</key><string>%lld слова</string>
+		</dict>
+		<key>learned</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>other</key><string>%lld вивчено</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

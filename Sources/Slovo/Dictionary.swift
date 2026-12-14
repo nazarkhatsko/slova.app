@@ -13,13 +13,13 @@ final class DictionaryWindowController: NSObject, NSWindowDelegate {
 
     func show() {
         let window = self.window ?? makeWindow()
-        NSApp.setActivationPolicy(.regular) // while the dictionary is open: Dock icon and ⌘Tab
+        AppActivation.windowOpened()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
     }
 
     func windowWillClose(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory) // back to background-only
+        AppActivation.windowClosed()
     }
 
     private func makeWindow() -> NSWindow {
@@ -49,11 +49,11 @@ enum WordFilter: String, CaseIterable, Identifiable {
     case toLearn, learned, all
     var id: String { rawValue }
 
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .toLearn: "Learning"
-        case .learned: "Learned"
-        case .all: "All"
+        case .toLearn: L10n.Dictionary.filterLearning
+        case .learned: L10n.Dictionary.filterLearned
+        case .all: L10n.Dictionary.filterAll
         }
     }
 }
@@ -64,6 +64,8 @@ struct DictionaryView: View {
 
     @State private var filter: WordFilter
     @State private var query = ""
+    /// nil = all languages
+    @State private var language: String?
     @State private var hideTranslations: Bool
     @State private var editing: Word?
     @State private var downloadConfig: TranslationSession.Configuration?
@@ -84,6 +86,7 @@ struct DictionaryView: View {
                 case .all: true
                 }
             }
+            .filter { language == nil || $0.sourceLanguage == language }
             .filter {
                 q.isEmpty
                     || WordStore.normalize($0.term).contains(q)
@@ -103,7 +106,7 @@ struct DictionaryView: View {
                 header
                 stats
                 toolbar
-                if translator.needsDownload { downloadBanner }
+                if let pair = translator.pendingDownload { downloadBanner(pair) }
                 list
             }
             .padding(.horizontal, 28)
@@ -116,9 +119,9 @@ struct DictionaryView: View {
         }
         .translationTask(downloadConfig) { session in
             do { try await session.prepareTranslation() } catch { NSLog("Slovo: \(error)") }
-            await translator.refresh()
+            if let pair = translator.pendingDownload { _ = await translator.status(for: pair, refresh: true) }
         }
-        .task { await translator.refresh() }
+        .task { await checkMainPair() }
     }
 
     // MARK: Header
@@ -127,9 +130,9 @@ struct DictionaryView: View {
         HStack(alignment: .center, spacing: 14) {
             IconTile(symbol: "character.book.closed.fill", size: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Slovo")
+                Text(verbatim: "Slovo")
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                Text("My English dictionary")
+                Text(L10n.Dictionary.subtitle)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
             }
@@ -141,11 +144,11 @@ struct DictionaryView: View {
 
     private var stats: some View {
         HStack(spacing: 12) {
-            StatTile(title: "Total words", value: store.words.count, symbol: "books.vertical.fill",
+            StatTile(title: L10n.Dictionary.statTotal, value: store.words.count, symbol: "books.vertical.fill",
                      tint: LinearGradient(colors: [Palette.indigo, Palette.violet], startPoint: .top, endPoint: .bottom))
-            StatTile(title: "To learn", value: store.toLearnCount, symbol: "flame.fill",
+            StatTile(title: L10n.Dictionary.statToLearn, value: store.toLearnCount, symbol: "flame.fill",
                      tint: LinearGradient(colors: [Palette.amber, Palette.pink], startPoint: .top, endPoint: .bottom))
-            StatTile(title: "Learned", value: store.learnedCount, symbol: "checkmark.seal.fill",
+            StatTile(title: L10n.Dictionary.statLearned, value: store.learnedCount, symbol: "checkmark.seal.fill",
                      tint: Palette.learned)
         }
     }
@@ -155,6 +158,7 @@ struct DictionaryView: View {
     private var toolbar: some View {
         HStack(spacing: 10) {
             segmentedFilter
+            if store.sourceLanguages.count > 1 { languageFilter }
             searchField
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { hideTranslations.toggle() }
@@ -162,14 +166,14 @@ struct DictionaryView: View {
                 Image(systemName: hideTranslations ? "eye.slash.fill" : "eye.fill")
             }
             .buttonStyle(IconButtonStyle())
-            .help(hideTranslations ? LocalizedStringKey("Show translations") : LocalizedStringKey("Hide translations (self-test mode)"))
+            .help(hideTranslations ? L10n.Dictionary.showTranslations : L10n.Dictionary.hideTranslations)
 
             Button { QuickAddController.shared.show(prefill: nil) } label: {
-                Label("Word", systemImage: "plus")
+                Label(L10n.Dictionary.addWord, systemImage: "plus")
             }
             .buttonStyle(PrimaryButtonStyle())
             .keyboardShortcut("n", modifiers: .command)
-            .help("Add a word (⌃⌥W from anywhere)")
+            .help(L10n.Dictionary.addWordHelp)
         }
     }
 
@@ -206,12 +210,13 @@ struct DictionaryView: View {
         .padding(3)
         .background(Capsule().fill(Palette.glass))
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
+        .fixedSize()
     }
 
     private var searchField: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search", text: $query).textFieldStyle(.plain)
+            TextField(L10n.Dictionary.search, text: $query).textFieldStyle(.plain)
             if !query.isEmpty {
                 Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
                     .buttonStyle(.plain)
@@ -225,30 +230,71 @@ struct DictionaryView: View {
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
     }
 
-    private var downloadBanner: some View {
+    /// "All languages ▾" — shown once the dictionary has words in more than one language.
+    private var languageFilter: some View {
+        Menu {
+            Button(L10n.Dictionary.allLanguages) { language = nil }
+            Divider()
+            ForEach(store.sourceLanguages, id: \.self) { code in
+                Button(Languages.name(code)) { language = code }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                if let language {
+                    LanguageBadge(code: language, size: 9)
+                } else {
+                    Image(systemName: "globe").foregroundStyle(.secondary)
+                }
+                Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(Palette.glass))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(language.map(Languages.name) ?? L10n.Dictionary.allLanguages)
+    }
+
+    private func downloadBanner(_ pair: LanguagePair) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles")
                 .font(.system(size: 18))
                 .foregroundStyle(Palette.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Turn on auto-translation")
+                Text(L10n.Dictionary.bannerTitle(Languages.name(pair.source), Languages.name(pair.target)))
                     .font(.system(size: 13, weight: .semibold))
-                Text("Download the English → Ukrainian language pack once. Translation then runs offline on your Mac.")
+                Text(L10n.Dictionary.bannerBody)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Download") {
-                if downloadConfig == nil {
-                    downloadConfig = .init(source: TranslatorState.source, target: TranslatorState.target)
-                } else {
+            Button(L10n.Common.download) {
+                if downloadConfig?.source == pair.configuration.source, downloadConfig?.target == pair.configuration.target {
                     downloadConfig?.invalidate()
+                } else {
+                    downloadConfig = pair.configuration
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
         }
         .padding(14)
         .glassCard(radius: 14)
+    }
+
+    /// Offers the language pack for the language pair the user works with most.
+    private func checkMainPair() async {
+        await translator.loadSupportedLanguages()
+        guard translator.pendingDownload == nil else { return }
+        let settings = AppSettings.shared
+        let source = settings.sourceLanguage == AppSettings.automatic
+            ? (store.sourceLanguages.first ?? settings.lastSourceLanguage) : settings.sourceLanguage
+        let pair = LanguagePair(source: source, target: settings.target(avoiding: source))
+        if await translator.status(for: pair) == .supported { translator.pendingDownload = pair }
     }
 
     // MARK: List
@@ -265,6 +311,7 @@ struct DictionaryView: View {
                         WordRow(
                             word: word,
                             hideTranslation: hideTranslations,
+                            showLanguages: store.sourceLanguages.count > 1 || Set(store.words.map(\.targetLanguage)).count > 1,
                             onToggle: {
                                 withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
                                     store.toggleLearned(word.id)
@@ -314,21 +361,21 @@ struct DictionaryView: View {
         }
     }
 
-    private var emptyTitle: LocalizedStringKey {
-        if !query.isEmpty { return "Nothing found" }
+    private var emptyTitle: String {
+        if !query.isEmpty { return L10n.Dictionary.emptySearchTitle }
         switch filter {
-        case .learned: return "Nothing learned yet"
-        case .toLearn where !store.words.isEmpty: return "All learned! 🎉"
-        default: return "Your dictionary is empty"
+        case .learned: return L10n.Dictionary.emptyLearnedTitle
+        case .toLearn where !store.words.isEmpty: return L10n.Dictionary.emptyDoneTitle
+        default: return L10n.Dictionary.emptyTitle
         }
     }
 
-    private var emptySubtitle: LocalizedStringKey {
-        if !query.isEmpty { return "Try a different search." }
+    private var emptySubtitle: String {
+        if !query.isEmpty { return L10n.Dictionary.emptySearchBody }
         switch filter {
-        case .learned: return "Tick a word once you've memorized it."
-        case .toLearn where !store.words.isEmpty: return "Add new words to keep going."
-        default: return "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slovo Dictionary”."
+        case .learned: return L10n.Dictionary.emptyLearnedBody
+        case .toLearn where !store.words.isEmpty: return L10n.Dictionary.emptyDoneBody
+        default: return L10n.Dictionary.emptyBody
         }
     }
 
@@ -361,7 +408,7 @@ struct ProgressRing: View {
                 Text("\(Int((progress * 100).rounded()))%")
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())
-                Text("learned")
+                Text(L10n.Dictionary.progress)
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -371,7 +418,7 @@ struct ProgressRing: View {
 }
 
 struct StatTile<Tint: ShapeStyle>: View {
-    var title: LocalizedStringKey
+    var title: String
     var value: Int
     var symbol: String
     var tint: Tint
@@ -423,13 +470,15 @@ struct CheckToggle: View {
         .buttonStyle(.plain)
         .onHover { hover = $0 }
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isOn)
-        .help(isOn ? LocalizedStringKey("Move back to “Learning”") : LocalizedStringKey("Mark as learned"))
+        .help(isOn ? L10n.Dictionary.moveBack : L10n.Dictionary.markLearned)
     }
 }
 
 struct WordRow: View {
     let word: Word
     let hideTranslation: Bool
+    /// Show the "ES → UK" tag (when the dictionary mixes languages).
+    var showLanguages = false
     let onToggle: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
@@ -441,11 +490,21 @@ struct WordRow: View {
             CheckToggle(isOn: word.learned, action: onToggle)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(word.term)
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundStyle(word.learned ? .secondary : .primary)
-                    .strikethrough(word.learned, color: .secondary.opacity(0.6))
-                (word.translation.isEmpty ? Text("no translation") : Text(word.translation))
+                HStack(spacing: 8) {
+                    Text(word.term)
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .foregroundStyle(word.learned ? .secondary : .primary)
+                        .strikethrough(word.learned, color: .secondary.opacity(0.6))
+                    if showLanguages {
+                        Text("\(Languages.badge(word.sourceLanguage)) → \(Languages.badge(word.targetLanguage))")
+                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                            .foregroundStyle(Palette.violet)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(Palette.violet.opacity(0.1)))
+                            .help("\(Languages.name(word.sourceLanguage)) → \(Languages.name(word.targetLanguage))")
+                    }
+                }
+                (word.translation.isEmpty ? Text(L10n.Dictionary.noTranslation) : Text(word.translation))
                     .font(.system(size: 14))
                     .foregroundStyle(word.translation.isEmpty ? .tertiary : .secondary)
                     .blur(radius: hideTranslation && !hover ? 6 : 0)
@@ -470,12 +529,12 @@ struct WordRow: View {
                     .foregroundStyle(.tertiary)
                     .opacity(hover ? 0 : 1)
                 HStack(spacing: 6) {
-                    Button { Speaker.say(word.term) } label: { Image(systemName: "speaker.wave.2.fill") }
-                        .help("Pronounce")
+                    Button { Speaker.say(word.term, language: word.sourceLanguage) } label: { Image(systemName: "speaker.wave.2.fill") }
+                        .help(L10n.Common.pronounce)
                     Button(action: onEdit) { Image(systemName: "pencil") }
-                        .help("Edit")
+                        .help(L10n.Common.edit)
                     Button(action: onDelete) { Image(systemName: "trash") }
-                        .help("Delete")
+                        .help(L10n.Common.delete)
                 }
                 .buttonStyle(IconButtonStyle())
                 .opacity(hover ? 1 : 0)
@@ -495,11 +554,11 @@ struct WordRow: View {
         .onHover { h in withAnimation(.easeOut(duration: 0.15)) { hover = h } }
         .onTapGesture(count: 2, perform: onEdit)
         .contextMenu {
-            Button(word.learned ? LocalizedStringKey("Move back to “Learning”") : LocalizedStringKey("Mark as learned"), action: onToggle)
-            Button("Pronounce") { Speaker.say(word.term) }
-            Button("Edit…", action: onEdit)
+            Button(word.learned ? L10n.Dictionary.moveBack : L10n.Dictionary.markLearned, action: onToggle)
+            Button(L10n.Common.pronounce) { Speaker.say(word.term, language: word.sourceLanguage) }
+            Button(L10n.Dictionary.editEllipsis, action: onEdit)
             Divider()
-            Button("Delete", role: .destructive, action: onDelete)
+            Button(L10n.Common.delete, role: .destructive, action: onDelete)
         }
     }
 }
@@ -507,19 +566,34 @@ struct WordRow: View {
 struct EditWordSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State var word: Word
+    @ObservedObject private var translator = TranslatorState.shared
+
+    private var languages: [String] {
+        Languages.sorted(translator.supportedLanguages + [word.sourceLanguage, word.targetLanguage])
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 IconTile(symbol: "pencil", size: 32)
-                Text("Edit Word")
+                Text(L10n.Edit.title)
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
             }
             VStack(alignment: .leading, spacing: 10) {
-                labeled("Word") { TextField("English word", text: $word.term) }
-                labeled("Translation") { TextField("Translation", text: $word.translation) }
-                labeled("Note") { TextField("Example or note", text: $word.note, axis: .vertical).lineLimit(2...4) }
-                Toggle("Learned", isOn: Binding(
+                labeled(L10n.Edit.word) {
+                    HStack {
+                        TextField(L10n.Edit.word, text: $word.term)
+                        LanguageMenu(selection: $word.sourceLanguage, languages: languages)
+                    }
+                }
+                labeled(L10n.Edit.translation) {
+                    HStack {
+                        TextField(L10n.Edit.translation, text: $word.translation)
+                        LanguageMenu(selection: $word.targetLanguage, languages: languages)
+                    }
+                }
+                labeled(L10n.Edit.note) { TextField(L10n.Edit.notePlaceholder, text: $word.note, axis: .vertical).lineLimit(2...4) }
+                Toggle(L10n.Edit.learned, isOn: Binding(
                     get: { word.learned },
                     set: { word.learned = $0; word.learnedAt = $0 ? Date() : nil }
                 ))
@@ -527,14 +601,14 @@ struct EditWordSheet: View {
                 .padding(.top, 4)
             }
             HStack {
-                Button("Delete", role: .destructive) {
+                Button(L10n.Common.delete, role: .destructive) {
                     WordStore.shared.delete(word.id)
                     dismiss()
                 }
                 Spacer()
-                Button("Cancel") { dismiss() }
+                Button(L10n.Common.cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Save") {
+                Button(L10n.Common.save) {
                     word.term = word.term.trimmingCharacters(in: .whitespacesAndNewlines)
                     word.translation = word.translation.trimmingCharacters(in: .whitespacesAndNewlines)
                     WordStore.shared.update(word)
@@ -546,10 +620,10 @@ struct EditWordSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 420)
+        .frame(width: 460)
     }
 
-    private func labeled<Content: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> Content) -> some View {
+    private func labeled<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
             content()

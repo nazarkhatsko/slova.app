@@ -2,44 +2,52 @@ import AppKit
 import AVFoundation
 import Translation
 
-/// State of the on-device Apple translator (EN → UK).
+/// What Apple's on-device translator can do on this Mac.
 @MainActor
 final class TranslatorState: ObservableObject {
     static let shared = TranslatorState()
 
-    static let source = Locale.Language(identifier: "en")
-    static let target = Locale.Language(identifier: "uk")
+    /// Languages Apple Translation supports (codes), sorted by name.
+    @Published private(set) var supportedLanguages: [String] = Languages.sorted(Languages.fallback)
+    /// A pair the user needs to download before auto-translation works (shown as a banner).
+    @Published var pendingDownload: LanguagePair?
 
-    @Published private(set) var status: LanguageAvailability.Status?
+    private var cache: [LanguagePair: LanguageAvailability.Status] = [:]
+    private var frozen: LanguageAvailability.Status?
 
-    var isReady: Bool { status == .installed }
-    var needsDownload: Bool { status == .supported }
+    /// Docs renderer only: pretend every pair is installed so screenshots don't depend on this Mac.
+    func freeze(_ status: LanguageAvailability.Status) { frozen = status }
 
-    var isFrozen = false
-
-    /// Docs renderer only: pin the status so screenshots don't depend on this Mac.
-    func freeze(_ status: LanguageAvailability.Status) {
-        self.status = status
-        isFrozen = true
+    func loadSupportedLanguages() async {
+        guard frozen == nil else { return }
+        let languages = await LanguageAvailability().supportedLanguages
+        let codes = languages.map(Languages.code(for:))
+        if !codes.isEmpty { supportedLanguages = Languages.sorted(codes) }
     }
 
-    func refresh() async {
-        guard !isFrozen else { return }
-        status = await LanguageAvailability().status(from: Self.source, to: Self.target)
+    func status(for pair: LanguagePair, refresh: Bool = false) async -> LanguageAvailability.Status {
+        if let frozen { return frozen }
+        if !refresh, let cached = cache[pair], cached == .installed { return cached }
+        let status = await LanguageAvailability().status(
+            from: Locale.Language(identifier: pair.source), to: Locale.Language(identifier: pair.target))
+        cache[pair] = status
+        if status == .installed, pendingDownload == pair { pendingDownload = nil }
+        return status
     }
 }
 
-/// Pronounces English words.
+/// Pronounces words in their own language.
 @MainActor
 enum Speaker {
     private static let synth = AVSpeechSynthesizer()
 
-    static func say(_ text: String) {
+    static func say(_ text: String, language: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         synth.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = AVSpeechSynthesisVoice(language: language)
+            ?? AVSpeechSynthesisVoice(language: Languages.badge(language).lowercased())
         utterance.rate = 0.45
         synth.speak(utterance)
     }
@@ -49,7 +57,7 @@ enum Speaker {
 final class ServiceProvider: NSObject {
     @objc func addWord(_ pboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard let raw = pboard.string(forType: .string), let text = TextCleaner.clean(raw) else {
-            error.pointee = String(localized: "Select a word to add it to the dictionary.") as NSString
+            error.pointee = L10n.Service.noSelection as NSString
             return
         }
         DispatchQueue.main.async {
@@ -73,10 +81,9 @@ enum TextCleaner {
         return collapsed
     }
 
-    /// Whether the text looks like an English word or phrase (for clipboard prefill).
-    static func looksLikeEnglish(_ raw: String) -> String? {
+    /// Whether the text looks like a word or a short phrase in any language (for clipboard prefill).
+    static func looksLikeWord(_ raw: String) -> String? {
         guard let s = clean(raw), s.count <= 40, s.split(separator: " ").count <= 4 else { return nil }
-        let latin = s.unicodeScalars.contains { ("a"..."z").contains($0) || ("A"..."Z").contains($0) }
-        return latin ? s : nil
+        return s.unicodeScalars.contains(where: CharacterSet.letters.contains) ? s : nil
     }
 }

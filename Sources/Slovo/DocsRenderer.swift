@@ -15,6 +15,9 @@ enum DocsRenderer {
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         writeDemoWords(to: demoDir.appendingPathComponent("words.json"))
         WordStore.directoryOverride = demoDir
+        let suite = "slovo-docs-\(UUID().uuidString)"
+        AppSettings.defaultsOverride = UserDefaults(suiteName: suite)
+        AppSettings.shared.targetLanguage = "uk"
         isRendering = true
         TranslatorState.shared.freeze(.installed)
 
@@ -25,6 +28,7 @@ enum DocsRenderer {
         DispatchQueue.main.async {
             renderAll(to: output)
             try? FileManager.default.removeItem(at: demoDir)
+            UserDefaults.standard.removePersistentDomain(forName: suite)
             exit(0)
         }
         app.run()
@@ -41,7 +45,11 @@ enum DocsRenderer {
         let selfTest = capture(DictionaryView(initialFilter: .toLearn, hideTranslations: true), size: NSSize(width: 760, height: 690))
         save(framedWindow(selfTest, title: "Slovo"), to: output.appendingPathComponent("self-test.png"))
 
-        // 4. Banner with the app icon (shared icon.png goes one level up)
+        // 4. Settings
+        let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 660))
+        save(framedWindow(settings, title: "Settings"), to: output.appendingPathComponent("settings.png"))
+
+        // 5. Banner with the app icon (shared icon.png goes one level up)
         save(banner(), to: output.appendingPathComponent("banner.png"))
         if let icon = NSApp.applicationIconImage {
             save(resized(icon, to: 512), to: output.deletingLastPathComponent().appendingPathComponent("icon.png"))
@@ -49,12 +57,15 @@ enum DocsRenderer {
 
         // 3. Quick-add panel
         let model = QuickAddModel()
-        model.prepare(term: "luminous")
-        model.translation = "сяючий, світлий"
+        model.prepare(term: "la mariposa")
+        model.pair = LanguagePair(source: "es", target: "uk")
+        model.sourceDetected = true
+        model.pairStatus = .installed
+        model.translation = "метелик"
         model.translationIsAuto = true
-        model.note = "The city looked luminous at night."
+        model.note = "La mariposa vuela entre las flores."
         let quickAdd = capture(QuickAddView(model: model, onClose: {}, onOpenDictionary: {}),
-                               size: NSSize(width: 560, height: 470), transparent: true)
+                               size: NSSize(width: 560, height: 520), transparent: true)
         save(framedPanel(quickAdd), to: output.appendingPathComponent("quick-add.png"))
     }
 
@@ -184,25 +195,23 @@ enum DocsRenderer {
 
             NSAttributedString(string: "Slovo", attributes: [
                 .font: rounded(132, .heavy), .foregroundColor: NSColor.white, .shadow: textShadow,
-            ]).draw(at: NSPoint(x: textX, y: 300))
+            ]).draw(at: NSPoint(x: textX, y: 330))
 
-            NSAttributedString(string: String(localized: "Build your English vocabulary — one word at a time."), attributes: [
+            NSAttributedString(string: L10n.Docs.tagline, attributes: [
                 .font: rounded(38, .semibold), .foregroundColor: NSColor.white.withAlphaComponent(0.95), .shadow: textShadow,
-            ]).draw(at: NSPoint(x: textX + 6, y: 240))
+            ]).draw(at: NSPoint(x: textX + 6, y: 270))
 
             // Feature chips
-            let chips = [
-                String(localized: "⌃⌥W add from anywhere"),
-                String(localized: "Offline translation"),
-                String(localized: "Learning checklist"),
-            ]
+            let chips = [L10n.Docs.chipAdd, L10n.Docs.chipLanguages, L10n.Docs.chipOffline, L10n.Docs.chipChecklist]
             var x = textX + 6
+            var y: CGFloat = 140
             for chip in chips {
                 let label = NSAttributedString(string: chip, attributes: [
-                    .font: rounded(25, .semibold), .foregroundColor: NSColor.white,
+                    .font: rounded(24, .semibold), .foregroundColor: NSColor.white,
                 ])
                 let w = label.size().width + 44
-                let pill = NSRect(x: x, y: 130, width: w, height: 56)
+                if x + w > size.width - 60 { x = textX + 6; y -= 70 } // wrap onto the next row
+                let pill = NSRect(x: x, y: y, width: w, height: 56)
                 let path = NSBezierPath(roundedRect: pill, xRadius: 28, yRadius: 28)
                 NSColor.white.withAlphaComponent(0.2).setFill()
                 path.fill()
@@ -253,17 +262,21 @@ enum DocsRenderer {
     private static func writeDemoWords(to url: URL) {
         let day: TimeInterval = 86_400
         let now = Date()
-        func word(_ term: String, _ translation: String, _ note: String = "", daysAgo: Double, learned: Bool = false) -> Word {
-            Word(term: term, translation: translation, note: note,
+        func word(_ term: String, _ translation: String, _ note: String = "", from source: String = "en",
+                  daysAgo: Double, learned: Bool = false) -> Word {
+            Word(term: term, translation: translation, note: note, sourceLanguage: source, targetLanguage: "uk",
                  createdAt: now.addingTimeInterval(-daysAgo * day),
                  learned: learned, learnedAt: learned ? now.addingTimeInterval(-daysAgo * day / 2) : nil)
         }
         let words = [
             word("serendipity", "щаслива випадковість", "Finding something good without looking for it.", daysAgo: 0.1),
+            word("aprender", "вчити, вивчати", "Quiero aprender algo nuevo cada día.", from: "es", daysAgo: 0.5),
             word("resilient", "стійкий, життєстійкий", daysAgo: 1),
+            word("Fernweh", "туга за далекими краями", from: "de", daysAgo: 1.5),
             word("meticulous", "ретельний, скрупульозний", daysAgo: 2),
             word("ubiquitous", "всюдисущий", "Smartphones are ubiquitous.", daysAgo: 3),
             word("eloquent", "красномовний", daysAgo: 5),
+            word("la sobremesa", "розмова за столом після їжі", from: "es", daysAgo: 5.5),
             word("wanderlust", "жага до мандрів", daysAgo: 6),
             word("ephemeral", "швидкоплинний", daysAgo: 8, learned: true),
             word("candid", "відвертий", daysAgo: 10, learned: true),

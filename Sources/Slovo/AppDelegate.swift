@@ -1,6 +1,5 @@
 import AppKit
 import Carbon.HIToolbox
-import ServiceManagement
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
@@ -21,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyCenter.shared.register(keyCode: kVK_ANSI_W, modifiers: mods) { [weak self] in self?.quickAddFromSelection() }
         HotKeyCenter.shared.register(keyCode: kVK_ANSI_D, modifiers: mods) { DictionaryWindowController.shared.show() }
 
-        Task { await TranslatorState.shared.refresh() }
+        Task { await TranslatorState.shared.loadSupportedLanguages() }
 
         if !UserDefaults.standard.bool(forKey: "didOnboard") {
             UserDefaults.standard.set(true, forKey: "didOnboard")
@@ -61,11 +60,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func quickAdd() {
-        // If an English word was just copied (⌘C), prefill it.
+        // If a word was just copied (⌘C), prefill it.
         let pb = NSPasteboard.general
         var prefill: String?
         if pb.changeCount != lastPasteboardChange, let s = pb.string(forType: .string) {
-            prefill = TextCleaner.looksLikeEnglish(s)
+            prefill = TextCleaner.looksLikeWord(s)
         }
         lastPasteboardChange = pb.changeCount
         QuickAddController.shared.show(prefill: prefill)
@@ -77,34 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func openDictionary() { DictionaryWindowController.shared.show() }
 
-    @objc func toggleLaunchAtLogin() {
-        let service = SMAppService.mainApp
-        do {
-            if service.status == .enabled { try service.unregister() } else { try service.register() }
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = String(localized: "Couldn't change the launch-at-login setting")
-            alert.informativeText = error.localizedDescription + "\n\n"
-                + String(localized: "Tip: install the app with scripts/install.sh so it lives in the Applications folder.")
-            alert.runModal()
-        }
-    }
-
-    /// Switches the interface language (nil = follow the system) and relaunches the app.
-    @objc func chooseLanguage(_ sender: NSMenuItem) {
-        let code = sender.representedObject as? String
-        if let code {
-            UserDefaults.standard.set([code], forKey: "AppleLanguages")
-        } else {
-            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-        }
-        let path = Bundle.main.bundlePath
-        let relaunch = Process()
-        relaunch.executableURL = URL(fileURLWithPath: "/bin/sh")
-        relaunch.arguments = ["-c", "sleep 0.6; /usr/bin/open \"$0\"", path]
-        try? relaunch.run()
-        NSApp.terminate(nil)
-    }
+    @objc func openSettings() { SettingsWindowController.shared.show() }
 
     // MARK: Menus
 
@@ -114,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let image = NSImage(systemSymbolName: "character.book.closed.fill", accessibilityDescription: "Slovo")
             image?.isTemplate = true
             button.image = image
-            button.toolTip = String(localized: "Slovo — dictionary")
+            button.toolTip = L10n.Menu.tooltip
         }
         let menu = NSMenu()
         menu.delegate = self
@@ -125,13 +97,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard menu == statusItem.menu else { return }
         menu.removeAllItems()
 
-        let add = NSMenuItem(title: String(localized: "Add Word to Dictionary…"), action: #selector(quickAdd), keyEquivalent: "w")
+        let add = NSMenuItem(title: L10n.Menu.addWord, action: #selector(quickAdd), keyEquivalent: "w")
         add.keyEquivalentModifierMask = [.control, .option]
         add.image = NSImage(systemSymbolName: "plus.circle", accessibilityDescription: nil)
         add.target = self
         menu.addItem(add)
 
-        let open = NSMenuItem(title: String(localized: "Open Dictionary"), action: #selector(openDictionary), keyEquivalent: "d")
+        let open = NSMenuItem(title: L10n.Menu.openDictionary, action: #selector(openDictionary), keyEquivalent: "d")
         open.keyEquivalentModifierMask = [.control, .option]
         open.image = NSImage(systemSymbolName: "book", accessibilityDescription: nil)
         open.target = self
@@ -141,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let store = WordStore.shared
         let stats = NSMenuItem(
-            title: String(localized: "Learned \(store.learnedCount) of \(store.words.count) · \(store.toLearnCount) to go"),
+            title: L10n.Menu.stats(learned: store.learnedCount, total: store.words.count, toLearn: store.toLearnCount),
             action: nil, keyEquivalent: "")
         stats.isEnabled = false
         menu.addItem(stats)
@@ -149,46 +121,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
 
         if SelectionReader.isTrusted {
-            let ok = NSMenuItem(title: String(localized: "⌃⌥W picks up the selected word ✓"), action: nil, keyEquivalent: "")
+            let ok = NSMenuItem(title: L10n.Menu.selectionReady, action: nil, keyEquivalent: "")
             ok.isEnabled = false
             menu.addItem(ok)
         } else {
-            let access = NSMenuItem(title: String(localized: "Allow ⌃⌥W to Pick Up the Selected Word…"), action: #selector(setupSelectionAccess), keyEquivalent: "")
+            let access = NSMenuItem(title: L10n.Menu.allowSelection, action: #selector(setupSelectionAccess), keyEquivalent: "")
             access.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
             access.target = self
             menu.addItem(access)
         }
 
-        let login = NSMenuItem(title: String(localized: "Launch at Login"), action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        login.target = self
-        menu.addItem(login)
-
-        menu.addItem(languageMenuItem())
+        let settings = NSMenuItem(title: L10n.Menu.settings, action: #selector(openSettings), keyEquivalent: ",")
+        settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
+        settings.target = self
+        menu.addItem(settings)
 
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: String(localized: "Quit Slovo"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
-    }
-
-    private func languageMenuItem() -> NSMenuItem {
-        let item = NSMenuItem(title: String(localized: "Language"), action: nil, keyEquivalent: "")
-        item.image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil)
-        let submenu = NSMenu()
-        let current = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] as? [String])?.first
-        let options: [(String, String?)] = [
-            (String(localized: "System Default"), nil),
-            ("English", "en"),
-            ("Українська", "uk"),
-        ]
-        for (title, code) in options {
-            let option = NSMenuItem(title: title, action: #selector(chooseLanguage(_:)), keyEquivalent: "")
-            option.representedObject = code
-            option.target = self
-            option.state = current == code ? .on : .off
-            submenu.addItem(option)
-        }
-        item.submenu = submenu
-        return item
+        menu.addItem(NSMenuItem(title: L10n.Menu.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     /// The main menu is required for ⌘C / ⌘V / ⌘A / ⌘Z to work in text fields.
@@ -197,32 +146,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: String(localized: "About Slovo"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: L10n.Menu.about, action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: String(localized: "Hide Slovo"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: String(localized: "Quit Slovo"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let prefs = NSMenuItem(title: L10n.Menu.settings, action: #selector(openSettings), keyEquivalent: ",")
+        prefs.target = self
+        appMenu.addItem(prefs)
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: L10n.Menu.hide, action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: L10n.Menu.quit, action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let fileItem = NSMenuItem()
-        let fileMenu = NSMenu(title: String(localized: "File"))
-        let newWord = NSMenuItem(title: String(localized: "New Word…"), action: #selector(quickAdd), keyEquivalent: "n")
+        let fileMenu = NSMenu(title: L10n.Menu.file)
+        let newWord = NSMenuItem(title: L10n.Menu.newWord, action: #selector(quickAdd), keyEquivalent: "n")
         newWord.target = self
         fileMenu.addItem(newWord)
-        fileMenu.addItem(withTitle: String(localized: "Close Window"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        fileMenu.addItem(withTitle: L10n.Menu.closeWindow, action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         fileItem.submenu = fileMenu
         main.addItem(fileItem)
 
         let editItem = NSMenuItem()
-        let edit = NSMenu(title: String(localized: "menu.edit", defaultValue: "Edit"))
-        edit.addItem(withTitle: String(localized: "Undo"), action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = edit.addItem(withTitle: String(localized: "Redo"), action: Selector(("redo:")), keyEquivalent: "z")
+        let edit = NSMenu(title: L10n.Menu.edit)
+        edit.addItem(withTitle: L10n.Menu.undo, action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: L10n.Menu.redo, action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(.separator())
-        edit.addItem(withTitle: String(localized: "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: String(localized: "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: L10n.Menu.cut, action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: L10n.Menu.copy, action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: L10n.Menu.paste, action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: L10n.Menu.selectAll, action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = edit
         main.addItem(editItem)
 

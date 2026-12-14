@@ -164,7 +164,7 @@ struct IconTile: View {
 
 struct KeyHint: View {
     var key: String
-    var label: LocalizedStringKey
+    var label: String
 
     var body: some View {
         HStack(spacing: 4) {
@@ -177,5 +177,72 @@ struct KeyHint: View {
             Text(label).font(.system(size: 11))
         }
         .foregroundStyle(.secondary)
+    }
+}
+
+// MARK: - Languages
+
+/// A compact language chip with a menu: "ES  Іспанська ▾". Used in the quick-add panel and the edit sheet.
+struct LanguageMenu: View {
+    @Binding var selection: String
+    var languages: [String]
+    var detected = false
+    /// Adds a "Detect automatically" item (sets `selection` to `AppSettings.automatic`).
+    var onDetect: (() -> Void)?
+
+    var body: some View {
+        Menu {
+            if let onDetect {
+                Button { onDetect() } label: { Label(L10n.Common.detectAutomatically, systemImage: "sparkles") }
+                Divider()
+            }
+            ForEach(languages, id: \.self) { code in
+                Button { selection = code } label: {
+                    if code == selection { Label(Languages.name(code), systemImage: "checkmark") } else { Text(Languages.name(code)) }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                LanguageBadge(code: selection)
+                Text(Languages.name(selection))
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+                if detected {
+                    Text(L10n.QuickAdd.detected)
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .textCase(.uppercase)
+                        .foregroundStyle(Palette.violet)
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background(Capsule().fill(Palette.violet.opacity(0.12)))
+                        .help(L10n.QuickAdd.detectedHelp)
+                }
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.leading, 4).padding(.trailing, 9).padding(.vertical, 4)
+            .background(Capsule().fill(Palette.glass))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+            .contentShape(Capsule())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+    }
+}
+
+/// A short language code in a gradient pill: "ES".
+struct LanguageBadge: View {
+    var code: String
+    var size: CGFloat = 10
+
+    var body: some View {
+        Text(Languages.badge(code))
+            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .foregroundStyle(.white)
+            .padding(.horizontal, size * 0.55)
+            .padding(.vertical, size * 0.25)
+            .background(Capsule().fill(Palette.accent))
     }
 }

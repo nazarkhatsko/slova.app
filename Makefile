@@ -1,4 +1,4 @@
-.PHONY: build debug run install uninstall dist package screenshots clean
+.PHONY: build debug run install uninstall dist package screenshots strings clean
 
 build:          ## Build build/Slovo.app (release)
 	./scripts/build.sh
@@ -23,6 +23,9 @@ package:        ## Build release packages (ZIP + DMG) into build/dist/
 
 screenshots:    ## Render README images into docs/images/ (demo data)
 	./scripts/screenshots.sh
+
+strings:        ## Regenerate the English strings template and check every translation
+	python3 scripts/strings.py
 
 clean:
 	rm -rf .build build

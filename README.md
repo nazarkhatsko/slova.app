@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/en/banner.jpg" alt="Slovo — build your English vocabulary, one word at a time" width="100%">
+<img src="docs/images/en/banner.jpg" alt="Slovo — build your vocabulary in any language, one word at a time" width="100%">
 
 <br>
 
@@ -8,7 +8,7 @@
 
 # Slovo
 
-**A tiny menu-bar app for macOS that turns every English word you meet into vocabulary you keep.**
+**A tiny menu-bar app for macOS that turns every foreign word you meet into vocabulary you keep — in any language.**
 
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-5B5BF7?style=for-the-badge&logo=apple&logoColor=white)](#-requirements)
 [![Swift 6](https://img.shields.io/badge/Swift-6-F05138?style=for-the-badge&logo=swift&logoColor=white)](Package.swift)
@@ -42,7 +42,9 @@ Downloads the latest release, installs it into `~/Applications`, enables the con
 <td width="50%" valign="top">
 
 ### ⚡ Add a word from anywhere
-Select a word in any app and press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> — or right-click → **Services → Add to Slovo Dictionary**. A floating panel opens with the word already filled in and its **Ukrainian translation ready**.
+Select a word in any app and press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> — or right-click → **Services → Add to Slovo Dictionary**. A floating panel opens with the word filled in, **its language detected** and the **translation ready**.
+
+English, Spanish, German, Ukrainian… if the guess is wrong, click the language chip, or use ⇄ to swap the direction.
 
 </td>
 <td width="50%" valign="top">
@@ -60,7 +62,7 @@ Select a word in any app and press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> �
 <td width="50%" valign="top">
 
 ### ✅ Track what you've learned
-Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> to open your dictionary. Every word is a checklist item: tick it once it sticks. *Learning / Learned / All* tabs, a progress ring, search and pronunciation keep you on track.
+Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> to open your dictionary. Every word is a checklist item: tick it once it sticks. *Learning / Learned / All* tabs, a progress ring, search, a language filter and pronunciation keep you on track.
 
 </td>
 </tr>
@@ -77,16 +79,29 @@ Hit the 👁 button and translations turn into blanks. Recall the meaning, then 
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="docs/images/en/settings.jpg" alt="Settings">
+
+</td>
+<td width="50%" valign="top">
+
+### 🌍 Any language, your way
+In **Settings** (<kbd>⌘</kbd> <kbd>,</kbd>) choose the language of new words — *Detect automatically* by default, or pin one, e.g. Spanish — and the language to translate into. The interface language follows your Mac, or you can override it there.
+
+</td>
+</tr>
 </table>
 
 ### And also
 
 | | |
 |---|---|
-| 🌍 **Offline translation** | English → Ukrainian on your Mac with Apple Translation — nothing is sent anywhere. |
-| 🔊 **Pronunciation** | Hear any word with one click. |
+| 🌐 **Offline translation** | Every pair Apple Translation supports — English, Spanish, German, French, Italian, Portuguese, Polish, Ukrainian, Japanese, Chinese and more — right on your Mac. Nothing is sent anywhere. |
+| 🔊 **Pronunciation** | Hear any word with one click, in its own language. |
 | 🫥 **Stays out of the way** | Lives in the menu bar, no Dock icon, optional launch at login. |
-| 🇬🇧 🇺🇦 **Two languages** | English and Ukrainian interface — switch from the menu-bar icon → *Language*. |
+| 🗣 **Interface in English and Ukrainian** | Picked automatically from your Mac's language, or set it in Settings. [More translations welcome](#-translating-slovo)! |
 | 💾 **Your data, plain and simple** | One JSON file: `~/Library/Application Support/Slovo/words.json`. |
 
 ---
@@ -99,13 +114,14 @@ Hit the 👁 button and translations turn into blanks. Recall the meaning, then 
 | <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> | Open the dictionary |
 | <kbd>⏎</kbd> / <kbd>esc</kbd> | Save / close the quick-add panel |
 | <kbd>⌘</kbd> <kbd>N</kbd> | New word (in the dictionary window) |
+| <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
 
 > [!IMPORTANT]
 > To let <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> pick up the **selected** word, allow Slovo once in
 > **System Settings → Privacy & Security → Accessibility**. macOS asks for it the first time you press the shortcut.
 
 > [!NOTE]
-> Auto-translation needs the English → Ukrainian language pack. Click **Download** in the banner at the top of the dictionary window — it's a one-time step.
+> Auto-translation needs an offline language pack for each pair, e.g. Spanish → Ukrainian. Slovo offers to download it the first time — click **Download** in the dictionary window or in Settings. It's a one-time step per pair.
 
 ---
 
@@ -134,6 +150,7 @@ make install
 | `make run` | Build and run from `build/` |
 | `make package` | Release ZIP + DMG in `build/dist/` |
 | `make screenshots` | Re-render the images in this README (demo data) |
+| `make strings` | Regenerate the English strings template and check every translation |
 | `make uninstall` | Remove the app (your dictionary is kept) |
 | `make clean` | Delete build caches — run it after moving the project folder |
 
@@ -161,19 +178,34 @@ The one-line installer always picks up the newest release.
 
 | Path | Purpose |
 |---|---|
-| `Sources/Slovo/AppDelegate.swift` | Menu-bar item, hotkeys, context-menu service, language switch |
+| `Sources/Slovo/AppDelegate.swift` | Menu-bar item, hotkeys, context-menu service |
 | `Sources/Slovo/QuickAdd.swift` | Floating quick-add panel and auto-translation |
 | `Sources/Slovo/Dictionary.swift` | Dictionary window with the checklist |
+| `Sources/Slovo/Settings.swift` | Settings window |
+| `Sources/Slovo/Languages.swift` | Language pairs, names, detection, preferences |
+| `Sources/Slovo/Strings.swift` | Every user-facing string, by key (`L10n`) |
 | `Sources/Slovo/SelectionReader.swift` | Reads the selected text from other apps |
 | `Sources/Slovo/WordStore.swift` | Model and persistence |
-| `Sources/Slovo/Services.swift` | Translator state, speech, Services handler |
+| `Sources/Slovo/Services.swift` | Translator availability, speech, Services handler |
 | `Sources/Slovo/Theme.swift` | Colors, glass, shadows, buttons |
 | `Sources/Slovo/DocsRenderer.swift` | Renders the README images |
-| `Resources/*.lproj` | English and Ukrainian localizations |
-| `scripts/` | Build, packaging, install, uninstall, icon and screenshots |
+| `Resources/*.lproj` | Interface translations (`Localizable.strings`, plurals in `.stringsdict`) |
+| `scripts/` | Build, packaging, install, uninstall, icon, screenshots, strings check |
 | `.github/workflows/` | CI build and tag-triggered release bundles |
 
 </details>
+
+---
+
+## 🌐 Translating Slovo
+
+Every string lives under a stable key in [`Strings.swift`](Sources/Slovo/Strings.swift); the English text is the default. To add an interface language — say, Spanish:
+
+1. Copy `Resources/en.lproj` to `Resources/es.lproj` and translate the values in `Localizable.strings`, `Localizable.stringsdict` (plurals) and `ServicesMenu.strings`. Keep `%@` and `%lld`.
+2. Add `es` to `CFBundleLocalizations` in [`Resources/Info.plist`](Resources/Info.plist).
+3. Run `make strings` — it lists any missing keys or broken placeholders. CI runs the same check.
+
+The new language appears in Settings → *App language* automatically.
 
 ---
 
@@ -205,5 +237,5 @@ rm -rf ~/Library/Application\ Support/Slovo     # your dictionary (optional)
 
 <div align="center">
 <br>
-<sub>Made with 💜 for everyone learning English.</sub>
+<sub>Made with 💜 for everyone learning a language.</sub>
 </div>

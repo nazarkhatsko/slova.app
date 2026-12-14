@@ -1,1 +1,132 @@
-/* English is the development language: the keys in the source code are the English strings. */
+/* English — generated from Sources/Slovo/Strings.swift by scripts/strings.py. Do not edit by hand.
+   Copy this file to <language>.lproj/Localizable.strings to start a new translation. */
+
+/* menu */
+"menu.addWord" = "Add Word to Dictionary…";
+"menu.openDictionary" = "Open Dictionary";
+"menu.stats" = "Learned %lld of %lld · %lld to go";
+"menu.selectionReady" = "⌃⌥W picks up the selected word ✓";
+"menu.allowSelection" = "Allow ⌃⌥W to Pick Up the Selected Word…";
+"menu.settings" = "Settings…";
+"menu.about" = "About Slovo";
+"menu.hide" = "Hide Slovo";
+"menu.quit" = "Quit Slovo";
+"menu.file" = "File";
+"menu.newWord" = "New Word…";
+"menu.closeWindow" = "Close Window";
+"menu.edit" = "Edit";
+"menu.undo" = "Undo";
+"menu.redo" = "Redo";
+"menu.cut" = "Cut";
+"menu.copy" = "Copy";
+"menu.paste" = "Paste";
+"menu.selectAll" = "Select All";
+"menu.tooltip" = "Slovo — dictionary";
+
+/* service */
+"service.noSelection" = "Select a word to add it to the dictionary.";
+
+/* common */
+"common.pronounce" = "Pronounce";
+"common.edit" = "Edit";
+"common.delete" = "Delete";
+"common.cancel" = "Cancel";
+"common.save" = "Save";
+"common.download" = "Download";
+"common.detectAutomatically" = "Detect automatically";
+
+/* quickAdd */
+"quickAdd.title" = "Add a Word";
+"quickAdd.subtitle" = "to your dictionary";
+"quickAdd.hint.save" = "save";
+"quickAdd.hint.close" = "close";
+"quickAdd.wordPlaceholder" = "Word or phrase";
+"quickAdd.translationPlaceholder" = "Translation";
+"quickAdd.notePlaceholder" = "Example or note — optional";
+"quickAdd.autoTranslated" = "Translated automatically, offline (Apple Translation)";
+"quickAdd.detected" = "auto";
+"quickAdd.detectedHelp" = "Language detected automatically — click to change";
+"quickAdd.swap" = "Swap languages";
+"quickAdd.exists.noTranslation" = "Already in your dictionary. Saving will add the translation.";
+"quickAdd.exists" = "Already in your dictionary: “%@”";
+"quickAdd.exists.learned" = "Already in your dictionary: “%@” · learned";
+"quickAdd.packMissing" = "Auto-translation needs the %@ → %@ language pack";
+"quickAdd.packUnsupported" = "Apple Translation can't translate this pair — type the translation yourself";
+"quickAdd.footer" = "%lld words · %lld learned";
+"quickAdd.add" = "Add";
+"quickAdd.update" = "Update";
+"quickAdd.added" = "Added to your dictionary";
+"quickAdd.updated" = "Word updated";
+
+/* dictionary */
+"dictionary.subtitle" = "My vocabulary";
+"dictionary.stat.total" = "Total words";
+"dictionary.stat.toLearn" = "To learn";
+"dictionary.stat.learned" = "Learned";
+"dictionary.progress" = "learned";
+"dictionary.filter.learning" = "Learning";
+"dictionary.filter.learned" = "Learned";
+"dictionary.filter.all" = "All";
+"dictionary.allLanguages" = "All languages";
+"dictionary.showTranslations" = "Show translations";
+"dictionary.hideTranslations" = "Hide translations (self-test mode)";
+"dictionary.addWord" = "Word";
+"dictionary.addWordHelp" = "Add a word (⌃⌥W from anywhere)";
+"dictionary.search" = "Search";
+"dictionary.banner.title" = "Turn on auto-translation: %@ → %@";
+"dictionary.banner.body" = "Download the language pack once. Translation then runs offline on your Mac.";
+"dictionary.empty.search.title" = "Nothing found";
+"dictionary.empty.search.body" = "Try a different search.";
+"dictionary.empty.learned.title" = "Nothing learned yet";
+"dictionary.empty.learned.body" = "Tick a word once you've memorized it.";
+"dictionary.empty.done.title" = "All learned! 🎉";
+"dictionary.empty.done.body" = "Add new words to keep going.";
+"dictionary.empty.title" = "Your dictionary is empty";
+"dictionary.empty.body" = "Press ⌃⌥W anywhere, or select a word → right-click → Services → “Add to Slovo Dictionary”.";
+"dictionary.row.noTranslation" = "no translation";
+"dictionary.row.markLearned" = "Mark as learned";
+"dictionary.row.moveBack" = "Move back to “Learning”";
+"dictionary.row.edit" = "Edit…";
+
+/* edit */
+"edit.title" = "Edit Word";
+"edit.word" = "Word";
+"edit.translation" = "Translation";
+"edit.note" = "Note";
+"edit.notePlaceholder" = "Example or note";
+"edit.learned" = "Learned";
+
+/* settings */
+"settings.title" = "Settings";
+"settings.section.languages" = "Words & translation";
+"settings.wordLanguage" = "Language of new words";
+"settings.wordLanguage.footer" = "Slovo detects the language of every word you add. Choose a language to always use it instead. You can also change it for a single word in the quick-add panel.";
+"settings.translateInto" = "Translate into";
+"settings.packs" = "Offline language packs";
+"settings.packs.manage" = "Manage in System Settings…";
+"settings.packs.installed" = "Downloaded";
+"settings.packs.missing" = "Not downloaded";
+"settings.packs.unsupported" = "Not supported";
+"settings.section.interface" = "Interface";
+"settings.appLanguage" = "App language";
+"settings.appLanguage.system" = "Automatic (%@)";
+"settings.appLanguage.footer" = "By default Slovo follows your Mac's language.";
+"settings.restartNeeded" = "Restart Slovo to switch the language.";
+"settings.restart" = "Restart Now";
+"settings.section.general" = "General";
+"settings.launchAtLogin" = "Launch at login";
+"settings.selection" = "⌃⌥W picks up the selected word";
+"settings.selection.granted" = "Allowed";
+"settings.selection.grant" = "Allow…";
+"settings.section.shortcuts" = "Shortcuts";
+"settings.shortcut.add" = "Add a word";
+"settings.shortcut.open" = "Open the dictionary";
+"settings.loginFailed" = "Couldn't change the launch-at-login setting";
+"settings.loginFailed.tip" = "Tip: install the app with scripts/install.sh so it lives in the Applications folder.";
+
+/* docs */
+"docs.tagline" = "Build your vocabulary in any language — one word at a time.";
+"docs.chip.add" = "⌃⌥W add from anywhere";
+"docs.chip.languages" = "Any language";
+"docs.chip.offline" = "Offline translation";
+"docs.chip.checklist" = "Learning checklist";

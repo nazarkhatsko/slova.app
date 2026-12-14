@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Plural rules. Keys match Localizable.strings; categories follow CLDR (one, few, many, other). -->
+<plist version="1.0">
+<dict>
+	<key>quickAdd.footer</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@words@ · %#@learned@</string>
+		<key>words</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>one</key><string>%lld word</string>
+			<key>other</key><string>%lld words</string>
+		</dict>
+		<key>learned</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key><string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key><string>lld</string>
+			<key>other</key><string>%lld learned</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
