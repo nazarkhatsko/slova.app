@@ -14,6 +14,7 @@ public enum L10n {
         }
         public static var selectionReady: String { String(localized: "menu.selectionReady", defaultValue: "⌃⌥W picks up the selected word ✓") }
         public static var allowSelection: String { String(localized: "menu.allowSelection", defaultValue: "Allow ⌃⌥W to Pick Up the Selected Word…") }
+        public static var quiz: String { String(localized: "menu.quiz", defaultValue: "Start Quiz…") }
         public static var settings: String { String(localized: "menu.settings", defaultValue: "Settings…") }
         public static var about: String { String(localized: "menu.about", defaultValue: "About Slova") }
         public static var hide: String { String(localized: "menu.hide", defaultValue: "Hide Slova") }
@@ -95,6 +96,7 @@ public enum L10n {
         public static var showTranslations: String { String(localized: "dictionary.showTranslations", defaultValue: "Show translations") }
         public static var hideTranslations: String { String(localized: "dictionary.hideTranslations", defaultValue: "Hide translations (self-test mode)") }
         public static var addWord: String { String(localized: "dictionary.addWord", defaultValue: "Word") }
+        public static var quizHelp: String { String(localized: "dictionary.quizHelp", defaultValue: "Quiz yourself (⌃⌥Q from anywhere)") }
         public static var addWordHelp: String { String(localized: "dictionary.addWordHelp", defaultValue: "Add a word (⌃⌥W from anywhere)") }
         public static var search: String { String(localized: "dictionary.search", defaultValue: "Search") }
         public static func bannerTitle(_ source: String, _ target: String) -> String {
@@ -164,10 +166,56 @@ public enum L10n {
         public static var sectionShortcuts: String { String(localized: "settings.section.shortcuts", defaultValue: "Shortcuts") }
         public static var shortcutAdd: String { String(localized: "settings.shortcut.add", defaultValue: "Add a word") }
         public static var shortcutOpen: String { String(localized: "settings.shortcut.open", defaultValue: "Open the dictionary") }
+        public static var shortcutQuiz: String { String(localized: "settings.shortcut.quiz", defaultValue: "Start a quiz") }
         public static var loginFailed: String { String(localized: "settings.loginFailed", defaultValue: "Couldn't change the launch-at-login setting") }
         public static var loginFailedTip: String {
             String(localized: "settings.loginFailed.tip", defaultValue: "Tip: install the app with scripts/install.sh so it lives in the Applications folder.")
         }
+    }
+
+    public enum Quiz {
+        public static var title: String { String(localized: "quiz.title", defaultValue: "Quiz") }
+        public static var subtitle: String { String(localized: "quiz.subtitle", defaultValue: "Flashcards with the words you're learning") }
+        public static func due(_ count: Int) -> String {
+            String(localized: "quiz.due", defaultValue: "\(count) words to review")
+        }
+        public static var modeCards: String { String(localized: "quiz.mode.cards", defaultValue: "Cards") }
+        public static var modeCardsHint: String { String(localized: "quiz.mode.cards.hint", defaultValue: "Flip the card and say whether you remembered.") }
+        public static var modeChoice: String { String(localized: "quiz.mode.choice", defaultValue: "Multiple choice") }
+        public static var modeChoiceHint: String { String(localized: "quiz.mode.choice.hint", defaultValue: "Pick the right translation out of four.") }
+        public static var start: String { String(localized: "quiz.start", defaultValue: "Start") }
+        public static var practiceAnyway: String { String(localized: "quiz.practiceAnyway", defaultValue: "Practice Anyway") }
+        public static var caughtUpTitle: String { String(localized: "quiz.caughtUp.title", defaultValue: "All caught up") }
+        public static var caughtUpBody: String {
+            String(localized: "quiz.caughtUp.body", defaultValue: "No words are due right now. Come back later, or practice anyway.")
+        }
+        public static var emptyTitle: String { String(localized: "quiz.empty.title", defaultValue: "Nothing to quiz yet") }
+        public static var emptyBody: String {
+            String(localized: "quiz.empty.body", defaultValue: "Add words with a translation and they'll show up here.")
+        }
+        public static var howItWorks: String {
+            String(localized: "quiz.howItWorks", defaultValue: "Words you remember come back later and later; after five right answers in a row they're marked learned. Words you forget come back right away.")
+        }
+        public static func progress(_ position: Int, of total: Int) -> String {
+            String(localized: "quiz.progress", defaultValue: "\(position) of \(total)")
+        }
+        public static var reveal: String { String(localized: "quiz.reveal", defaultValue: "Show Translation") }
+        public static var forgot: String { String(localized: "quiz.forgot", defaultValue: "Forgot") }
+        public static var remembered: String { String(localized: "quiz.remembered", defaultValue: "Remembered") }
+        public static var next: String { String(localized: "quiz.next", defaultValue: "Next") }
+        public static var correct: String { String(localized: "quiz.correct", defaultValue: "Correct!") }
+        public static func answerWas(_ answer: String) -> String {
+            String(localized: "quiz.answerWas", defaultValue: "The answer is \(answer)")
+        }
+        public static var hintFlip: String { String(localized: "quiz.hint.flip", defaultValue: "flip") }
+        public static var hintPick: String { String(localized: "quiz.hint.pick", defaultValue: "pick") }
+        public static var resultsTitle: String { String(localized: "quiz.results.title", defaultValue: "Session complete") }
+        public static var resultsRemembered: String { String(localized: "quiz.results.remembered", defaultValue: "remembered") }
+        public static var resultsMissed: String { String(localized: "quiz.results.missed", defaultValue: "to repeat") }
+        public static var resultsMissedHeader: String { String(localized: "quiz.results.missedHeader", defaultValue: "Words to repeat") }
+        public static var resultsPerfect: String { String(localized: "quiz.results.perfect", defaultValue: "You remembered every word. Great job!") }
+        public static var repeatMissed: String { String(localized: "quiz.repeatMissed", defaultValue: "Repeat Missed") }
+        public static var done: String { String(localized: "quiz.done", defaultValue: "Done") }
     }
 
     /// Texts on the README banner (rendered by DocsRenderer).

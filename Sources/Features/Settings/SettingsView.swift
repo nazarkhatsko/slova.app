@@ -104,6 +104,7 @@ public struct SettingsView: View {
             Section {
                 LabeledContent(L10n.Settings.shortcutAdd) { ShortcutKeys(keys: ["⌃", "⌥", "W"]) }
                 LabeledContent(L10n.Settings.shortcutOpen) { ShortcutKeys(keys: ["⌃", "⌥", "D"]) }
+                LabeledContent(L10n.Settings.shortcutQuiz) { ShortcutKeys(keys: ["⌃", "⌥", "Q"]) }
             } header: {
                 Label(L10n.Settings.sectionShortcuts, systemImage: "keyboard")
             }

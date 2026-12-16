@@ -13,6 +13,11 @@ public struct Word: Identifiable, Codable, Hashable, Sendable {
     public var createdAt = Date()
     public var learned = false
     public var learnedAt: Date?
+    /// Spaced repetition: the Leitner box (0 = new or forgotten, `Review.masteredBox` = mastered).
+    public var reviewBox = 0
+    /// When the word is next due in a quiz; nil = never reviewed (due now).
+    public var dueAt: Date?
+    public var lastReviewedAt: Date?
 
     public var pair: LanguagePair { LanguagePair(source: sourceLanguage, target: targetLanguage) }
 
@@ -41,10 +46,18 @@ public struct Word: Identifiable, Codable, Hashable, Sendable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         learned = try c.decodeIfPresent(Bool.self, forKey: .learned) ?? false
         learnedAt = try c.decodeIfPresent(Date.self, forKey: .learnedAt)
+        reviewBox = try c.decodeIfPresent(Int.self, forKey: .reviewBox) ?? 0
+        dueAt = try c.decodeIfPresent(Date.self, forKey: .dueAt)
+        lastReviewedAt = try c.decodeIfPresent(Date.self, forKey: .lastReviewedAt)
     }
 
     /// Marks the word learned (or not) and stamps the time.
+    /// Moving a learned word back to "learning" restarts its reviews.
     public mutating func setLearned(_ learned: Bool, at date: Date = Date()) {
+        if self.learned, !learned {
+            reviewBox = 0
+            dueAt = nil
+        }
         self.learned = learned
         learnedAt = learned ? date : nil
     }

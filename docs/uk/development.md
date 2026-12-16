@@ -57,17 +57,18 @@ Slova — це Swift-пакет, розбитий на шари. Кожен мо
 Core ─────────────┐
   ├── Platform    │
   └── UI          │
-        └── Features/QuickAdd · Features/Dictionary · Features/Settings
+        └── Features/QuickAdd · Dictionary · Quiz · Settings
               └── Slova (застосунок)
 ```
 
 | Модуль | Шлях | Що всередині |
 |---|---|---|
-| `Core` | `Sources/Core` | `Word`, `WordStore` (збереження в JSON), `Preferences` (усі ключі UserDefaults), коди й назви мов, `LanguageDetector`, `LanguagePairResolver`, `TextCleaner`, `LegacyMigration`. Лише Foundation, покрито юніт-тестами. |
+| `Core` | `Sources/Core` | `Word`, `WordStore` (збереження в JSON), `Preferences` (усі ключі UserDefaults), коди й назви мов, `LanguageDetector`, `LanguagePairResolver`, `Review` і `QuizSession` (інтервальні повторення), `TextCleaner`, `LegacyMigration`. Лише Foundation, покрито юніт-тестами. |
 | `Platform` | `Sources/Platform` | Системні сервіси macOS: `TranslationService` (Apple Translation), `SpeechService`, `SelectionReader` (Універсальний доступ + ⌘C), `HotKeyCenter` (Carbon), `LoginItem`, `InterfaceLanguage`. |
 | `UI` | `Sources/UI` | Дизайн-система (`Palette`, скло, кнопки, `LanguageMenu`), усі рядки (`L10n`) і значення середовища: `appActions`, `speak`, `isSnapshot`. Без стану застосунку. |
 | `QuickAddFeature` | `Sources/Features/QuickAdd` | Картка швидкого додавання: `QuickAddModel` (визначення мови, переклад, збереження) і `QuickAddView`. |
 | `DictionaryFeature` | `Sources/Features/Dictionary` | Вікно словника, рядки слів, редагування. |
+| `QuizFeature` | `Sources/Features/Quiz` | Вікно квізу: `QuizModel` і `QuizView`. Саме планування повторень (`Review`, `QuizSession`) живе в `Core`. |
 | `SettingsFeature` | `Sources/Features/Settings` | Форма Налаштувань. |
 | `Slova` | `Sources/Slova` | Застосунок: `AppEnvironment` (точка збирання), `WindowRouter` і контролери вікон, меню, гарячі клавіші, пункт «Служби», `DocsRenderer`. |
 

@@ -8,6 +8,7 @@ import UI
 @objc protocol AppCommands {
     func quickAdd()
     func openDictionary()
+    func openQuiz()
     func openSettings()
     func setupSelectionAccess()
 }
@@ -39,6 +40,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(item(L10n.Menu.addWord, #selector(AppCommands.quickAdd), key: "w", modifiers: [.control, .option], symbol: "plus.circle"))
         menu.addItem(item(L10n.Menu.openDictionary, #selector(AppCommands.openDictionary), key: "d", modifiers: [.control, .option], symbol: "book"))
+        let quiz = item(L10n.Menu.quiz, #selector(AppCommands.openQuiz), key: "q", modifiers: [.control, .option],
+                        symbol: "rectangle.on.rectangle.angled")
+        let due = store.dueCount()
+        if due > 0 { quiz.badge = NSMenuItemBadge(count: due) }
+        menu.addItem(quiz)
         menu.addItem(.separator())
 
         menu.addItem(disabled(L10n.Menu.stats(learned: store.learnedCount, total: store.words.count, toLearn: store.toLearnCount)))
@@ -87,6 +93,7 @@ enum MainMenu {
 
         let fileMenu = NSMenu(title: L10n.Menu.file)
         fileMenu.addItem(command(L10n.Menu.newWord, #selector(AppCommands.quickAdd), key: "n", target: commands))
+        fileMenu.addItem(command(L10n.Menu.quiz, #selector(AppCommands.openQuiz), key: "", target: commands))
         fileMenu.addItem(withTitle: L10n.Menu.closeWindow, action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         main.addItem(submenu(fileMenu))
 

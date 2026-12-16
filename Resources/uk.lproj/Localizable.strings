@@ -8,6 +8,7 @@
 "menu.selectionReady" = "⌃⌥W бере виділене слово ✓";
 "menu.allowSelection" = "Дозволити ⌃⌥W брати виділене слово…";
 "menu.settings" = "Налаштування…";
+"menu.quiz" = "Почати квіз…";
 "menu.about" = "Про Slova";
 "menu.hide" = "Сховати Slova";
 "menu.quit" = "Вийти зі Slova";
@@ -71,6 +72,7 @@
 "dictionary.showTranslations" = "Показати переклади";
 "dictionary.hideTranslations" = "Сховати переклади (самоперевірка)";
 "dictionary.addWord" = "Слово";
+"dictionary.quizHelp" = "Перевір себе (⌃⌥Q звідусіль)";
 "dictionary.addWordHelp" = "Додати слово (⌃⌥W звідусіль)";
 "dictionary.search" = "Пошук";
 "dictionary.banner.title" = "Увімкніть автопереклад: %@ → %@";
@@ -125,6 +127,7 @@
 "settings.section.shortcuts" = "Гарячі клавіші";
 "settings.shortcut.add" = "Додати слово";
 "settings.shortcut.open" = "Відкрити словник";
+"settings.shortcut.quiz" = "Почати квіз";
 "settings.loginFailed" = "Не вдалося змінити запуск під час входу";
 "settings.loginFailed.tip" = "Порада: встановіть застосунок через scripts/install.sh, щоб він лежав у теці «Програми».";
 
@@ -134,3 +137,35 @@
 "docs.chip.languages" = "Будь-які мови";
 "docs.chip.offline" = "Офлайн-переклад";
 "docs.chip.checklist" = "Чек-лист вивченого";
+
+/* Квіз */
+"quiz.title" = "Квіз";
+"quiz.subtitle" = "Картки зі словами, які ти вчиш";
+"quiz.due" = "%lld слів на повторення";
+"quiz.mode.cards" = "Картки";
+"quiz.mode.cards.hint" = "Переверни картку й скажи, чи згадав.";
+"quiz.mode.choice" = "Вибір";
+"quiz.mode.choice.hint" = "Обери правильний переклад із чотирьох.";
+"quiz.start" = "Почати";
+"quiz.practiceAnyway" = "Все одно потренуватися";
+"quiz.caughtUp.title" = "На сьогодні все";
+"quiz.caughtUp.body" = "Зараз немає слів на повторення. Повертайся пізніше або потренуйся просто зараз.";
+"quiz.empty.title" = "Поки нічого повторювати";
+"quiz.empty.body" = "Додай слова з перекладом — і вони з'являться тут.";
+"quiz.howItWorks" = "Слова, які ти згадуєш, повертаються дедалі рідше; після п'яти правильних відповідей поспіль вони позначаються вивченими. Забуті слова повертаються одразу.";
+"quiz.progress" = "%lld з %lld";
+"quiz.reveal" = "Показати переклад";
+"quiz.forgot" = "Не згадав";
+"quiz.remembered" = "Згадав";
+"quiz.next" = "Далі";
+"quiz.correct" = "Правильно!";
+"quiz.answerWas" = "Правильна відповідь: %@";
+"quiz.hint.flip" = "перевернути";
+"quiz.hint.pick" = "вибрати";
+"quiz.results.title" = "Сесію завершено";
+"quiz.results.remembered" = "згадав";
+"quiz.results.missed" = "повторити";
+"quiz.results.missedHeader" = "Слова на повторення";
+"quiz.results.perfect" = "Ти згадав усі слова. Чудово!";
+"quiz.repeatMissed" = "Повторити пропущені";
+"quiz.done" = "Готово";

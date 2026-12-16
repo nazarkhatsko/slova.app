@@ -67,7 +67,7 @@ public struct DictionaryView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            ProgressRing(progress: store.progress)
+            ProgressRing(progress: store.progress, caption: L10n.Dictionary.progress)
                 .frame(width: 70, height: 70)
         }
     }
@@ -97,6 +97,23 @@ public struct DictionaryView: View {
             }
             .buttonStyle(IconButtonStyle())
             .help(hideTranslations ? L10n.Dictionary.showTranslations : L10n.Dictionary.hideTranslations)
+
+            Button { actions.openQuiz() } label: {
+                Image(systemName: "rectangle.on.rectangle.angled")
+            }
+            .buttonStyle(IconButtonStyle())
+            .overlay(alignment: .topTrailing) {
+                let due = store.dueCount()
+                if due > 0 {
+                    Text("\(due)")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 4).frame(minWidth: 15, minHeight: 15)
+                        .background(Capsule().fill(Palette.pink))
+                        .offset(x: 5, y: -5)
+                }
+            }
+            .help(L10n.Dictionary.quizHelp)
 
             Button { actions.openQuickAdd(nil) } label: {
                 Label(L10n.Dictionary.addWord, systemImage: "plus")

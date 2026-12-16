@@ -32,7 +32,7 @@ Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> on any word. The language is de
 <td width="33%" valign="top" align="center">
 
 ### ✅ Learn & tick
-Your dictionary is a checklist. Hide translations to test yourself.
+Your dictionary is a checklist. Quiz yourself with flashcards and spaced repetition.
 
 </td>
 <td width="33%" valign="top" align="center">

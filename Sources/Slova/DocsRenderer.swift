@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import DictionaryFeature
 import QuickAddFeature
+import QuizFeature
 import SettingsFeature
 import Core
 import Platform
@@ -56,6 +57,15 @@ enum DocsRenderer {
         // 2. Self-test mode (translations hidden)
         let selfTest = capture(DictionaryView(initialFilter: .toLearn, hideTranslations: true), size: NSSize(width: 760, height: 690))
         save(framedWindow(selfTest, title: "Slova"), to: output.appendingPathComponent("self-test.png"))
+
+        // 3b. Quiz: multiple choice, right answer picked
+        let quizModel = QuizModel(store: env.store, preferences: env.preferences, seed: 4)
+        quizModel.autoAdvance = nil
+        quizModel.mode = .choice
+        quizModel.start()
+        if let answer = quizModel.current?.word.translation { quizModel.pick(answer) }
+        let quiz = capture(QuizView(model: quizModel), size: NSSize(width: QuizView.size.width, height: QuizView.size.height))
+        save(framedWindow(quiz, title: "Quiz"), to: output.appendingPathComponent("quiz.png"))
 
         // 4. Settings
         let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 740))

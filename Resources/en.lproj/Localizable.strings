@@ -1,4 +1,4 @@
-/* English — generated from Sources/Slova/Strings.swift by scripts/strings.py. Do not edit by hand.
+/* English — generated from Sources/UI/Strings.swift by scripts/strings.py. Do not edit by hand.
    Copy this file to <language>.lproj/Localizable.strings to start a new translation. */
 
 /* menu */
@@ -7,6 +7,7 @@
 "menu.stats" = "Learned %lld of %lld · %lld to go";
 "menu.selectionReady" = "⌃⌥W picks up the selected word ✓";
 "menu.allowSelection" = "Allow ⌃⌥W to Pick Up the Selected Word…";
+"menu.quiz" = "Start Quiz…";
 "menu.settings" = "Settings…";
 "menu.about" = "About Slova";
 "menu.hide" = "Hide Slova";
@@ -71,6 +72,7 @@
 "dictionary.showTranslations" = "Show translations";
 "dictionary.hideTranslations" = "Hide translations (self-test mode)";
 "dictionary.addWord" = "Word";
+"dictionary.quizHelp" = "Quiz yourself (⌃⌥Q from anywhere)";
 "dictionary.addWordHelp" = "Add a word (⌃⌥W from anywhere)";
 "dictionary.search" = "Search";
 "dictionary.banner.title" = "Turn on auto-translation: %@ → %@";
@@ -125,8 +127,41 @@
 "settings.section.shortcuts" = "Shortcuts";
 "settings.shortcut.add" = "Add a word";
 "settings.shortcut.open" = "Open the dictionary";
+"settings.shortcut.quiz" = "Start a quiz";
 "settings.loginFailed" = "Couldn't change the launch-at-login setting";
 "settings.loginFailed.tip" = "Tip: install the app with scripts/install.sh so it lives in the Applications folder.";
+
+/* quiz */
+"quiz.title" = "Quiz";
+"quiz.subtitle" = "Flashcards with the words you're learning";
+"quiz.due" = "%lld words to review";
+"quiz.mode.cards" = "Cards";
+"quiz.mode.cards.hint" = "Flip the card and say whether you remembered.";
+"quiz.mode.choice" = "Multiple choice";
+"quiz.mode.choice.hint" = "Pick the right translation out of four.";
+"quiz.start" = "Start";
+"quiz.practiceAnyway" = "Practice Anyway";
+"quiz.caughtUp.title" = "All caught up";
+"quiz.caughtUp.body" = "No words are due right now. Come back later, or practice anyway.";
+"quiz.empty.title" = "Nothing to quiz yet";
+"quiz.empty.body" = "Add words with a translation and they'll show up here.";
+"quiz.howItWorks" = "Words you remember come back later and later; after five right answers in a row they're marked learned. Words you forget come back right away.";
+"quiz.progress" = "%lld of %lld";
+"quiz.reveal" = "Show Translation";
+"quiz.forgot" = "Forgot";
+"quiz.remembered" = "Remembered";
+"quiz.next" = "Next";
+"quiz.correct" = "Correct!";
+"quiz.answerWas" = "The answer is %@";
+"quiz.hint.flip" = "flip";
+"quiz.hint.pick" = "pick";
+"quiz.results.title" = "Session complete";
+"quiz.results.remembered" = "remembered";
+"quiz.results.missed" = "to repeat";
+"quiz.results.missedHeader" = "Words to repeat";
+"quiz.results.perfect" = "You remembered every word. Great job!";
+"quiz.repeatMissed" = "Repeat Missed";
+"quiz.done" = "Done";
 
 /* docs */
 "docs.tagline" = "Build your vocabulary in any language — one word at a time.";

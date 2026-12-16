@@ -57,17 +57,18 @@ Slova is a Swift package split into layers. Each module depends only on the laye
 Core ─────────────┐
   ├── Platform    │
   └── UI          │
-        └── Features/QuickAdd · Features/Dictionary · Features/Settings
+        └── Features/QuickAdd · Dictionary · Quiz · Settings
               └── Slova (the app)
 ```
 
 | Module | Path | What's inside |
 |---|---|---|
-| `Core` | `Sources/Core` | `Word`, `WordStore` (JSON persistence), `Preferences` (every UserDefaults key), language codes and names, `LanguageDetector`, `LanguagePairResolver`, `TextCleaner`, `LegacyMigration`. Foundation only, covered by unit tests. |
+| `Core` | `Sources/Core` | `Word`, `WordStore` (JSON persistence), `Preferences` (every UserDefaults key), language codes and names, `LanguageDetector`, `LanguagePairResolver`, `Review` and `QuizSession` (spaced repetition), `TextCleaner`, `LegacyMigration`. Foundation only, covered by unit tests. |
 | `Platform` | `Sources/Platform` | macOS services: `TranslationService` (Apple Translation), `SpeechService`, `SelectionReader` (Accessibility + ⌘C), `HotKeyCenter` (Carbon), `LoginItem`, `InterfaceLanguage`. |
 | `UI` | `Sources/UI` | The design system (`Palette`, glass, buttons, `LanguageMenu`), every string (`L10n`) and environment values: `appActions`, `speak`, `isSnapshot`. No app state. |
 | `QuickAddFeature` | `Sources/Features/QuickAdd` | The quick-add card: `QuickAddModel` (detection, translation, saving) and `QuickAddView`. |
 | `DictionaryFeature` | `Sources/Features/Dictionary` | The dictionary window, word rows, the edit sheet. |
+| `QuizFeature` | `Sources/Features/Quiz` | The quiz window: `QuizModel` and `QuizView`. The scheduling itself (`Review`, `QuizSession`) lives in `Core`. |
 | `SettingsFeature` | `Sources/Features/Settings` | The Settings form. |
 | `Slova` | `Sources/Slova` | The app: `AppEnvironment` (composition root), `WindowRouter` and window controllers, menus, hotkeys, the Services item, `DocsRenderer`. |
 

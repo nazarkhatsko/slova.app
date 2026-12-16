@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppCommands {
 
         HotKeyCenter.shared.register(.controlOption(kVK_ANSI_W)) { [weak self] in self?.quickAddFromSelection() }
         HotKeyCenter.shared.register(.controlOption(kVK_ANSI_D)) { [weak self] in self?.openDictionary() }
+        HotKeyCenter.shared.register(.controlOption(kVK_ANSI_Q)) { [weak self] in self?.openQuiz() }
 
         Task { await app.translator.loadSupportedLanguages() }
 
@@ -77,6 +78,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, AppCommands {
     }
 
     @objc func openDictionary() { router.showDictionary() }
+
+    @objc func openQuiz() { router.showQuiz() }
 
     @objc func openSettings() { router.showSettings() }
 

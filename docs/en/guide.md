@@ -34,6 +34,17 @@ Hit the 👁 button and translations turn into blanks. Recall the meaning, then 
 
 <img src="../images/en/self-test.jpg" alt="Self-test mode" width="720">
 
+## 🃏 Quiz
+
+Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Q</kbd> from anywhere, or the cards button in the dictionary. The menu-bar menu shows how many words are due.
+
+- **Cards** — see the word, press <kbd>space</kbd> to flip it, then answer **Remembered** <kbd>→</kbd> or **Forgot** <kbd>←</kbd>.
+- **Multiple choice** — pick the right translation out of four with <kbd>1</kbd>–<kbd>4</kbd>.
+
+Slova schedules reviews for you with spaced repetition. A word you remember comes back later and later: tomorrow, in 3 days, in a week, and so on. After five right answers in a row it's ticked as learned. A word you forget comes back right away, later in the same session. Words without a translation aren't quizzed.
+
+<img src="../images/en/quiz.jpg" alt="Quiz" width="560">
+
 ## 🌍 Languages & appearance
 
 Open **Settings** with <kbd>⌘</kbd> <kbd>,</kbd>.
@@ -56,6 +67,8 @@ Translation runs offline through Apple Translation. It supports English, Spanish
 |---|---|
 | <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>W</kbd> | Add the selected word (or one you've just copied) |
 | <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>D</kbd> | Open the dictionary |
+| <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Q</kbd> | Start a quiz |
+| <kbd>space</kbd> · <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> | Flip a card · answer · pick an option (in the quiz) |
 | <kbd>⏎</kbd> / <kbd>esc</kbd> | Save / close the quick-add panel |
 | <kbd>⌘</kbd> <kbd>N</kbd> | New word (in the dictionary window) |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Settings |

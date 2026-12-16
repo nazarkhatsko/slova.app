@@ -1,34 +1,6 @@
 import SwiftUI
 import UI
 
-/// The "31% learned" ring in the header.
-struct ProgressRing: View {
-    var progress: Double
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(Color.primary.opacity(0.08), lineWidth: 8)
-            Circle()
-                .trim(from: 0, to: max(progress, 0.001))
-                .stroke(
-                    AngularGradient(colors: [Palette.indigo, Palette.violet, Palette.pink, Palette.indigo], center: .center),
-                    style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .shadow(color: Palette.violet.opacity(0.4), radius: 6)
-            VStack(spacing: 0) {
-                Text("\(Int((progress * 100).rounded()))%")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .contentTransition(.numericText())
-                Text(L10n.Dictionary.progress)
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
-    }
-}
-
 /// A number with an icon: "13 words".
 struct StatTile<Tint: ShapeStyle>: View {
     var title: String

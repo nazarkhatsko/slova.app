@@ -47,6 +47,14 @@ public final class WordStore {
             .sorted(by: filter.areInOrder)
     }
 
+    /// Words due for a quiz now.
+    public func dueCount(at now: Date = Date()) -> Int {
+        words.lazy.filter { $0.isQuizzable && Review.isDue($0, at: now) }.count
+    }
+
+    /// Words that can be quizzed at all (still learning, with a translation).
+    public var quizzableCount: Int { words.lazy.filter(\.isQuizzable).count }
+
     /// Languages of the words in the dictionary, most used first.
     public var sourceLanguages: [String] {
         Dictionary(grouping: words, by: \.sourceLanguage)
@@ -101,6 +109,13 @@ public final class WordStore {
                           sourceLanguage: pair.source, targetLanguage: pair.target), at: 0)
         save()
         return .added
+    }
+
+    /// Records a quiz answer: schedules the next review (and marks the word learned once mastered).
+    public func recordAnswer(_ id: Word.ID, correct: Bool, at now: Date = Date()) {
+        guard let idx = words.firstIndex(where: { $0.id == id }) else { return }
+        words[idx].recordAnswer(correct: correct, at: now)
+        save()
     }
 
     public func toggleLearned(_ id: Word.ID) {

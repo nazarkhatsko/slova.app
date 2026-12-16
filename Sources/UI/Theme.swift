@@ -239,6 +239,40 @@ public struct KeyHint: View {
     }
 }
 
+/// A gradient ring with a percentage: "31% learned".
+public struct ProgressRing: View {
+    var progress: Double
+    var caption: String
+
+    public init(progress: Double, caption: String) {
+        self.progress = progress
+        self.caption = caption
+    }
+
+    public var body: some View {
+        ZStack {
+            Circle().stroke(Color.primary.opacity(0.08), lineWidth: 8)
+            Circle()
+                .trim(from: 0, to: max(progress, 0.001))
+                .stroke(
+                    AngularGradient(colors: [Palette.indigo, Palette.violet, Palette.pink, Palette.indigo], center: .center),
+                    style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .shadow(color: Palette.violet.opacity(0.4), radius: 6)
+            VStack(spacing: 0) {
+                Text("\(Int((progress * 100).rounded()))%")
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                Text(caption)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
+    }
+}
+
 // MARK: - Languages
 
 /// A compact language chip with a menu: "ES  Іспанська ▾". Used in the quick-add panel and the edit sheet.

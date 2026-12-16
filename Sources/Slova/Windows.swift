@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import DictionaryFeature
 import QuickAddFeature
+import QuizFeature
 import SettingsFeature
 import Core
 import UI
@@ -20,12 +21,19 @@ final class WindowRouter {
         resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
     ) { [unowned self] in AnyView(SettingsView().environment(app, actions: actions)) }
 
+    private lazy var quizModel = QuizModel(store: app.store, preferences: app.preferences)
+    private lazy var quiz = StandardWindowController(
+        title: L10n.Quiz.title, size: NSSize(width: QuizView.size.width, height: QuizView.size.height), minSize: nil,
+        resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
+    ) { [unowned self] in AnyView(QuizView(model: quizModel).environment(app, actions: actions)) }
+
     private lazy var quickAdd = QuickAddPanelController(
         model: QuickAddModel(store: app.store, preferences: app.preferences, translator: app.translator),
         content: { [unowned self] model, close in AnyView(QuickAddView(model: model, onClose: close).environment(app, actions: actions)) },
         onHide: { [weak self] in
-            // Give focus back to the previous app unless the dictionary is open.
-            if self?.dictionary.isVisible != true { NSApp.hide(nil) }
+            // Give focus back to the previous app unless one of Slova's windows is open.
+            guard let self else { return }
+            if !self.dictionary.isVisible, !self.quiz.isVisible, !self.settings.isVisible { NSApp.hide(nil) }
         })
 
     init(app: AppEnvironment) {
@@ -36,16 +44,18 @@ final class WindowRouter {
         AppActions(
             openDictionary: { [weak self] in self?.showDictionary() },
             openQuickAdd: { [weak self] in self?.showQuickAdd(prefill: $0) },
+            openQuiz: { [weak self] in self?.showQuiz() },
             openSettings: { [weak self] in self?.showSettings() })
     }
 
     func showDictionary() { dictionary.show() }
     func showSettings() { settings.show() }
+    func showQuiz() { quiz.show() }
     func showQuickAdd(prefill: String?) { quickAdd.show(prefill: prefill) }
 
     /// Slova lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
     private func updateActivationPolicy() {
-        let anyOpen = dictionary.isVisible || settings.isVisible
+        let anyOpen = dictionary.isVisible || settings.isVisible || quiz.isVisible
         NSApp.setActivationPolicy(anyOpen ? .regular : .accessory)
     }
 }

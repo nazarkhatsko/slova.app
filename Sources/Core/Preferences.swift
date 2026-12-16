@@ -20,6 +20,7 @@ public final class Preferences {
         static let appearance = "appearance"
         static let didOnboard = "didOnboard"
         static let askedAccessibility = "askedAccessibility"
+        static let quizMode = "quizMode"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -37,6 +38,9 @@ public final class Preferences {
     /// The Accessibility prompt was shown once.
     public var askedAccessibility: Bool { didSet { defaults.set(askedAccessibility, forKey: Key.askedAccessibility) } }
 
+    /// The last quiz mode used.
+    public var quizMode: QuizSession.Mode { didSet { defaults.set(quizMode.rawValue, forKey: Key.quizMode) } }
+
     /// - Parameter defaultTarget: the translation language until the user picks one (not saved until then).
     public init(defaults: UserDefaults = .standard, defaultTarget: @autoclosure () -> String = Languages.preferred) {
         self.defaults = defaults
@@ -46,6 +50,7 @@ public final class Preferences {
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
         didOnboard = defaults.bool(forKey: Key.didOnboard)
         askedAccessibility = defaults.bool(forKey: Key.askedAccessibility)
+        quizMode = defaults.string(forKey: Key.quizMode).flatMap(QuizSession.Mode.init(rawValue:)) ?? .cards
     }
 
     /// The word language pinned in Settings, or nil when it's detected.
