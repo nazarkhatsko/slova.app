@@ -11,21 +11,20 @@ import UI
 @MainActor
 final class WindowRouter {
     private let app: AppEnvironment
-    private lazy var dictionary = StandardWindowController(
-        title: "Slova", size: NSSize(width: 720, height: 800), minSize: NSSize(width: 560, height: 560),
+    /// The main window: the dictionary and the quiz.
+    private let navigation = MainNavigation()
+    private lazy var quizModel = QuizModel(store: app.store, preferences: app.preferences)
+    private lazy var main = StandardWindowController(
+        title: "Slova", size: NSSize(width: 720, height: 800), minSize: NSSize(width: 600, height: 660),
         resizable: true, autosaveName: "SlovaDictionary", onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
-    ) { [unowned self] in AnyView(DictionaryView().environment(app, actions: actions)) }
+    ) { [unowned self] in
+        AnyView(MainView(navigation: navigation, quizModel: quizModel).environment(app, actions: actions))
+    }
 
     private lazy var settings = StandardWindowController(
         title: L10n.Settings.title, size: NSSize(width: 520, height: 680), minSize: nil,
         resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
     ) { [unowned self] in AnyView(SettingsView().environment(app, actions: actions)) }
-
-    private lazy var quizModel = QuizModel(store: app.store, preferences: app.preferences)
-    private lazy var quiz = StandardWindowController(
-        title: L10n.Quiz.title, size: NSSize(width: QuizView.size.width, height: QuizView.size.height), minSize: nil,
-        resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
-    ) { [unowned self] in AnyView(QuizView(model: quizModel).environment(app, actions: actions)) }
 
     private lazy var quickAdd = QuickAddPanelController(
         model: QuickAddModel(store: app.store, preferences: app.preferences, translator: app.translator),
@@ -33,7 +32,7 @@ final class WindowRouter {
         onHide: { [weak self] in
             // Give focus back to the previous app unless one of Slova's windows is open.
             guard let self else { return }
-            if !self.dictionary.isVisible, !self.quiz.isVisible, !self.settings.isVisible { NSApp.hide(nil) }
+            if !self.main.isVisible, !self.settings.isVisible { NSApp.hide(nil) }
         })
 
     init(app: AppEnvironment) {
@@ -48,14 +47,19 @@ final class WindowRouter {
             openSettings: { [weak self] in self?.showSettings() })
     }
 
-    func showDictionary() { dictionary.show() }
+    func showDictionary() { show(.dictionary) }
+    func showQuiz() { show(.quiz) }
     func showSettings() { settings.show() }
-    func showQuiz() { quiz.show() }
     func showQuickAdd(prefill: String?) { quickAdd.show(prefill: prefill) }
+
+    private func show(_ section: MainNavigation.Section) {
+        navigation.section = section
+        main.show()
+    }
 
     /// Slova lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
     private func updateActivationPolicy() {
-        let anyOpen = dictionary.isVisible || settings.isVisible || quiz.isVisible
+        let anyOpen = main.isVisible || settings.isVisible
         NSApp.setActivationPolicy(anyOpen ? .regular : .accessory)
     }
 }

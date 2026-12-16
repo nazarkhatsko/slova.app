@@ -2,10 +2,8 @@ import SwiftUI
 import Core
 import UI
 
-/// The quiz window: flashcards (flip and grade yourself) or multiple choice.
+/// The quiz section of the main window: flashcards (flip and grade yourself) or multiple choice.
 public struct QuizView: View {
-    public static let size = CGSize(width: 600, height: 680)
-
     @Bindable var model: QuizModel
     @Environment(WordStore.self) private var store
 
@@ -25,23 +23,23 @@ public struct QuizView: View {
                     case .results: QuizResultsView(model: model)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: 640, maxHeight: .infinity)
+                .frame(maxWidth: .infinity)
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
             }
             .padding(.horizontal, 28)
             .padding(.top, 40)
             .padding(.bottom, 24)
         }
-        .frame(width: Self.size.width, height: Self.size.height)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: model.phase)
     }
 
     private var header: some View {
         HStack(spacing: 14) {
-            IconTile(symbol: "rectangle.on.rectangle.angled", size: 44)
+            IconTile(symbol: "rectangle.on.rectangle.angled", size: 48)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.Quiz.title)
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
                 Text(L10n.Quiz.subtitle)
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)

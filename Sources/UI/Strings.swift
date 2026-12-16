@@ -173,6 +173,14 @@ public enum L10n {
         }
     }
 
+    /// The main window's sections.
+    public enum Main {
+        public static var dictionary: String { String(localized: "main.dictionary", defaultValue: "Dictionary") }
+        public static var dictionaryHelp: String {
+            String(localized: "main.dictionaryHelp", defaultValue: "Your words (⌃⌥D from anywhere)")
+        }
+    }
+
     public enum Quiz {
         public static var title: String { String(localized: "quiz.title", defaultValue: "Quiz") }
         public static var subtitle: String { String(localized: "quiz.subtitle", defaultValue: "Flashcards with the words you're learning") }

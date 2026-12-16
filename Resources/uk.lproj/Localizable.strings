@@ -138,6 +138,10 @@
 "docs.chip.offline" = "Офлайн-переклад";
 "docs.chip.checklist" = "Чек-лист вивченого";
 
+/* Головне вікно */
+"main.dictionary" = "Словник";
+"main.dictionaryHelp" = "Твої слова (⌃⌥D звідусіль)";
+
 /* Квіз */
 "quiz.title" = "Квіз";
 "quiz.subtitle" = "Картки зі словами, які ти вчиш";

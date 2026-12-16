@@ -68,9 +68,9 @@ Core ─────────────┐
 | `UI` | `Sources/UI` | The design system (`Palette`, glass, buttons, `LanguageMenu`), every string (`L10n`) and environment values: `appActions`, `speak`, `isSnapshot`. No app state. |
 | `QuickAddFeature` | `Sources/Features/QuickAdd` | The quick-add card: `QuickAddModel` (detection, translation, saving) and `QuickAddView`. |
 | `DictionaryFeature` | `Sources/Features/Dictionary` | The dictionary window, word rows, the edit sheet. |
-| `QuizFeature` | `Sources/Features/Quiz` | The quiz window: `QuizModel` and `QuizView`. The scheduling itself (`Review`, `QuizSession`) lives in `Core`. |
+| `QuizFeature` | `Sources/Features/Quiz` | The quiz section of the main window: `QuizModel` and `QuizView`. The scheduling itself (`Review`, `QuizSession`) lives in `Core`. |
 | `SettingsFeature` | `Sources/Features/Settings` | The Settings form. |
-| `Slova` | `Sources/Slova` | The app: `AppEnvironment` (composition root), `WindowRouter` and window controllers, menus, hotkeys, the Services item, `DocsRenderer`. |
+| `Slova` | `Sources/Slova` | The app: `AppEnvironment` (composition root), `MainView` (the dictionary and the quiz in one window), `WindowRouter` and window controllers, menus, hotkeys, the Services item, `DocsRenderer`. |
 
 **How the pieces meet**
 

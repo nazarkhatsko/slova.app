@@ -36,7 +36,7 @@ Hit the 👁 button and translations turn into blanks. Recall the meaning, then 
 
 ## 🃏 Quiz
 
-Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Q</kbd> from anywhere, or the cards button in the dictionary. The menu-bar menu shows how many words are due.
+The quiz lives in the main window, next to the dictionary: switch with **Dictionary | Quiz** at the top or <kbd>⌘</kbd> <kbd>1</kbd> / <kbd>⌘</kbd> <kbd>2</kbd>. Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>Q</kbd> to jump straight to it from anywhere. The badge and the menu-bar menu show how many words are due.
 
 - **Cards** — see the word, press <kbd>space</kbd> to flip it, then answer **Remembered** <kbd>→</kbd> or **Forgot** <kbd>←</kbd>.
 - **Multiple choice** — pick the right translation out of four with <kbd>1</kbd>–<kbd>4</kbd>.
@@ -71,6 +71,7 @@ Translation runs offline through Apple Translation. It supports English, Spanish
 | <kbd>space</kbd> · <kbd>←</kbd> <kbd>→</kbd> · <kbd>1</kbd>–<kbd>4</kbd> | Flip a card · answer · pick an option (in the quiz) |
 | <kbd>⏎</kbd> / <kbd>esc</kbd> | Save / close the quick-add panel |
 | <kbd>⌘</kbd> <kbd>N</kbd> | New word (in the dictionary window) |
+| <kbd>⌘</kbd> <kbd>1</kbd> / <kbd>⌘</kbd> <kbd>2</kbd> | Dictionary / Quiz (in the main window) |
 | <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
 
 ## 💾 Your data

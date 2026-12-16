@@ -51,11 +51,16 @@ enum DocsRenderer {
 
     private static func renderAll(to output: URL) {
         // 1. Dictionary window (all words)
-        let dictionary = capture(DictionaryView(initialFilter: .all), size: NSSize(width: 760, height: 820))
+        let idleQuiz = QuizModel(store: env.store, preferences: env.preferences, seed: 4)
+        let dictionary = capture(MainView(navigation: MainNavigation(), quizModel: idleQuiz,
+                                          dictionary: DictionaryView(initialFilter: .all)),
+                                 size: NSSize(width: 760, height: 820))
         save(framedWindow(dictionary, title: "Slova"), to: output.appendingPathComponent("dictionary.png"))
 
         // 2. Self-test mode (translations hidden)
-        let selfTest = capture(DictionaryView(initialFilter: .toLearn, hideTranslations: true), size: NSSize(width: 760, height: 690))
+        let selfTest = capture(MainView(navigation: MainNavigation(), quizModel: idleQuiz,
+                                        dictionary: DictionaryView(initialFilter: .toLearn, hideTranslations: true)),
+                               size: NSSize(width: 760, height: 690))
         save(framedWindow(selfTest, title: "Slova"), to: output.appendingPathComponent("self-test.png"))
 
         // 3b. Quiz: multiple choice, right answer picked
@@ -64,8 +69,8 @@ enum DocsRenderer {
         quizModel.mode = .choice
         quizModel.start()
         if let answer = quizModel.current?.word.translation { quizModel.pick(answer) }
-        let quiz = capture(QuizView(model: quizModel), size: NSSize(width: QuizView.size.width, height: QuizView.size.height))
-        save(framedWindow(quiz, title: "Quiz"), to: output.appendingPathComponent("quiz.png"))
+        let quiz = capture(MainView(navigation: MainNavigation(.quiz), quizModel: quizModel), size: NSSize(width: 760, height: 720))
+        save(framedWindow(quiz, title: "Slova"), to: output.appendingPathComponent("quiz.png"))
 
         // 4. Settings
         let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 740))

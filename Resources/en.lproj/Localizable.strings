@@ -131,6 +131,10 @@
 "settings.loginFailed" = "Couldn't change the launch-at-login setting";
 "settings.loginFailed.tip" = "Tip: install the app with scripts/install.sh so it lives in the Applications folder.";
 
+/* main */
+"main.dictionary" = "Dictionary";
+"main.dictionaryHelp" = "Your words (⌃⌥D from anywhere)";
+
 /* quiz */
 "quiz.title" = "Quiz";
 "quiz.subtitle" = "Flashcards with the words you're learning";

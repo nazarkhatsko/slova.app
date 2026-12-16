@@ -68,9 +68,9 @@ Core ─────────────┐
 | `UI` | `Sources/UI` | Дизайн-система (`Palette`, скло, кнопки, `LanguageMenu`), усі рядки (`L10n`) і значення середовища: `appActions`, `speak`, `isSnapshot`. Без стану застосунку. |
 | `QuickAddFeature` | `Sources/Features/QuickAdd` | Картка швидкого додавання: `QuickAddModel` (визначення мови, переклад, збереження) і `QuickAddView`. |
 | `DictionaryFeature` | `Sources/Features/Dictionary` | Вікно словника, рядки слів, редагування. |
-| `QuizFeature` | `Sources/Features/Quiz` | Вікно квізу: `QuizModel` і `QuizView`. Саме планування повторень (`Review`, `QuizSession`) живе в `Core`. |
+| `QuizFeature` | `Sources/Features/Quiz` | Розділ квізу в головному вікні: `QuizModel` і `QuizView`. Саме планування повторень (`Review`, `QuizSession`) живе в `Core`. |
 | `SettingsFeature` | `Sources/Features/Settings` | Форма Налаштувань. |
-| `Slova` | `Sources/Slova` | Застосунок: `AppEnvironment` (точка збирання), `WindowRouter` і контролери вікон, меню, гарячі клавіші, пункт «Служби», `DocsRenderer`. |
+| `Slova` | `Sources/Slova` | Застосунок: `AppEnvironment` (точка збирання), `MainView` (словник і квіз в одному вікні), `WindowRouter` і контролери вікон, меню, гарячі клавіші, пункт «Служби», `DocsRenderer`. |
 
 **Як усе поєднано**
 
