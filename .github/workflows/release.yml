@@ -53,10 +53,10 @@ jobs:
           ## Install
 
           \`\`\`bash
-          curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/scripts/remote-install.sh | bash
+          curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/${TAG}/scripts/remote-install.sh | SLOVA_VERSION=${TAG} bash
           \`\`\`
 
-          Or download **Slova.dmg** below, open it and drag Slova into Applications.
+          Or download **Slova-${VERSION}.dmg** below, open it and drag Slova into Applications.
           The app is not notarized: if macOS blocks it, right-click Slova → **Open**, or run
           \`xattr -dr com.apple.quarantine /Applications/Slova.app\`.
           NOTES
