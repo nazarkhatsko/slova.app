@@ -1,37 +1,52 @@
 import SwiftUI
 import AppKit
+import Core
 
-enum Palette {
-    static let indigo = Color(red: 0.36, green: 0.36, blue: 0.97)
-    static let violet = Color(red: 0.61, green: 0.36, blue: 0.96)
-    static let pink   = Color(red: 0.93, green: 0.38, blue: 0.64)
-    static let mint   = Color(red: 0.13, green: 0.77, blue: 0.55)
-    static let teal   = Color(red: 0.10, green: 0.68, blue: 0.78)
-    static let amber  = Color(red: 0.97, green: 0.62, blue: 0.16)
+public enum Palette {
+    public static let indigo = Color(red: 0.36, green: 0.36, blue: 0.97)
+    public static let violet = Color(red: 0.61, green: 0.36, blue: 0.96)
+    public static let pink   = Color(red: 0.93, green: 0.38, blue: 0.64)
+    public static let mint   = Color(red: 0.13, green: 0.77, blue: 0.55)
+    public static let teal   = Color(red: 0.10, green: 0.68, blue: 0.78)
+    public static let amber  = Color(red: 0.97, green: 0.62, blue: 0.16)
 
-    static let accent = LinearGradient(colors: [indigo, violet], startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let learned = LinearGradient(colors: [mint, teal], startPoint: .topLeading, endPoint: .bottomTrailing)
+    public static let accent = LinearGradient(colors: [indigo, violet], startPoint: .topLeading, endPoint: .bottomTrailing)
+    public static let learned = LinearGradient(colors: [mint, teal], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    /// Frosted glass for cards and controls (a light fill while rendering screenshots).
-    static var glass: AnyShapeStyle {
-        DocsRenderer.isRendering ? AnyShapeStyle(Color(nsColor: .textBackgroundColor).opacity(0.72)) : AnyShapeStyle(.regularMaterial)
+    /// Frosted glass for cards and controls.
+    public static var glass: GlassStyle { GlassStyle() }
+}
+
+/// Frosted glass: a material on screen, a flat fill in off-screen snapshots (which can't capture materials).
+public struct GlassStyle: ShapeStyle {
+    public func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        environment.isSnapshot
+            ? AnyShapeStyle(Color(nsColor: .textBackgroundColor).opacity(0.72))
+            : AnyShapeStyle(.regularMaterial)
     }
 }
 
 /// NSVisualEffectView with rounded corners (blurs whatever is behind the window).
-struct VisualEffect: NSViewRepresentable {
-    var material: NSVisualEffectView.Material = .hudWindow
-    var blending: NSVisualEffectView.BlendingMode = .behindWindow
-    var cornerRadius: CGFloat = 0
+public struct VisualEffect: NSViewRepresentable {
+    public var material: NSVisualEffectView.Material
+    public var blending: NSVisualEffectView.BlendingMode
+    public var cornerRadius: CGFloat
 
-    func makeNSView(context: Context) -> NSVisualEffectView {
+    public init(material: NSVisualEffectView.Material = .hudWindow,
+                blending: NSVisualEffectView.BlendingMode = .behindWindow, cornerRadius: CGFloat = 0) {
+        self.material = material
+        self.blending = blending
+        self.cornerRadius = cornerRadius
+    }
+
+    public func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.state = .active
         update(view)
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) { update(view) }
+    public func updateNSView(_ view: NSVisualEffectView, context: Context) { update(view) }
 
     private func update(_ view: NSVisualEffectView) {
         view.material = material
@@ -53,10 +68,12 @@ struct VisualEffect: NSViewRepresentable {
 }
 
 /// Soft colored blobs in the background that add depth.
-struct AmbientBackground: View {
+public struct AmbientBackground: View {
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View {
+    public init() {}
+
+    public var body: some View {
         GeometryReader { geo in
             let size = max(geo.size.width, geo.size.height)
             ZStack {
@@ -79,40 +96,51 @@ struct AmbientBackground: View {
     }
 }
 
+/// The light edge on glass surfaces: brighter on top, softer in dark mode.
+public struct GlassEdge: ShapeStyle {
+    public var strength: Double
+
+    public init(strength: Double = 0.45) { self.strength = strength }
+
+    public func resolve(in environment: EnvironmentValues) -> LinearGradient {
+        let top = environment.colorScheme == .dark ? strength * 0.36 : strength
+        return LinearGradient(colors: [.white.opacity(top), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
 /// A card with a frosted-glass background, a subtle edge highlight and a soft shadow.
-struct GlassCard: ViewModifier {
+public struct GlassCard: ViewModifier {
     var radius: CGFloat = 16
     var lifted = false
     @Environment(\.colorScheme) private var scheme
 
-    func body(content: Content) -> some View {
+    public func body(content: Content) -> some View {
         content
-            .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(Palette.glass)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.16 : 0.45), .white.opacity(0.05)],
-                                       startPoint: .top, endPoint: .bottom),
-                        lineWidth: 1
-                    )
-            )
-            .shadow(color: .black.opacity((lifted ? 0.14 : 0.07) * (scheme == .dark ? 2.5 : 1)), radius: lifted ? 16 : 8, x: 0, y: lifted ? 8 : 3)
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Palette.glass))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(GlassEdge(), lineWidth: 1))
+            .shadow(color: .black.opacity((lifted ? 0.14 : 0.07) * (scheme == .dark ? 2.5 : 1)),
+                    radius: lifted ? 16 : 8, x: 0, y: lifted ? 8 : 3)
     }
 }
 
 extension View {
-    func glassCard(radius: CGFloat = 16, lifted: Bool = false) -> some View {
+    public func glassCard(radius: CGFloat = 16, lifted: Bool = false) -> some View {
         modifier(GlassCard(radius: radius, lifted: lifted))
+    }
+
+    /// A capsule of glass with a hairline border, for toolbar controls.
+    public func glassCapsule() -> some View {
+        background(Capsule().fill(Palette.glass))
+            .overlay(Capsule().strokeBorder(Color.primary.opacity(0.07)))
     }
 }
 
-struct PrimaryButtonStyle: ButtonStyle {
+public struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
-    func makeBody(configuration: Configuration) -> some View {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 13, weight: .semibold, design: .rounded))
             .foregroundStyle(.white)
@@ -129,8 +157,10 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-struct IconButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
+public struct IconButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(.secondary)
@@ -142,11 +172,16 @@ struct IconButtonStyle: ButtonStyle {
 }
 
 /// A gradient tile with a symbol (matches the app icon).
-struct IconTile: View {
+public struct IconTile: View {
     var symbol: String
-    var size: CGFloat = 36
+    var size: CGFloat
 
-    var body: some View {
+    public init(symbol: String, size: CGFloat = 36) {
+        self.symbol = symbol
+        self.size = size
+    }
+
+    public var body: some View {
         RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
             .fill(Palette.accent)
             .overlay(
@@ -164,11 +199,33 @@ struct IconTile: View {
     }
 }
 
-struct KeyHint: View {
+/// A keycap: "⌥".
+public struct KeyCap: View {
+    var key: String
+
+    public init(_ key: String) { self.key = key }
+
+    public var body: some View {
+        Text(key)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .frame(minWidth: 20)
+            .padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.07)))
+            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(0.12)))
+    }
+}
+
+/// A small key and what it does: "⏎ save".
+public struct KeyHint: View {
     var key: String
     var label: String
 
-    var body: some View {
+    public init(key: String, label: String) {
+        self.key = key
+        self.label = label
+    }
+
+    public var body: some View {
         HStack(spacing: 4) {
             Text(key)
                 .font(.system(size: 10, weight: .semibold, design: .rounded))
@@ -185,14 +242,21 @@ struct KeyHint: View {
 // MARK: - Languages
 
 /// A compact language chip with a menu: "ES  Іспанська ▾". Used in the quick-add panel and the edit sheet.
-struct LanguageMenu: View {
+public struct LanguageMenu: View {
     @Binding var selection: String
     var languages: [String]
-    var detected = false
-    /// Adds a "Detect automatically" item (sets `selection` to `AppSettings.automatic`).
+    var detected: Bool
+    /// Adds a "Detect automatically" item.
     var onDetect: (() -> Void)?
 
-    var body: some View {
+    public init(selection: Binding<String>, languages: [String], detected: Bool = false, onDetect: (() -> Void)? = nil) {
+        _selection = selection
+        self.languages = languages
+        self.detected = detected
+        self.onDetect = onDetect
+    }
+
+    public var body: some View {
         Menu {
             if let onDetect {
                 Button { onDetect() } label: { Label(L10n.Common.detectAutomatically, systemImage: "sparkles") }
@@ -235,16 +299,51 @@ struct LanguageMenu: View {
 }
 
 /// A short language code in a gradient pill: "ES".
-struct LanguageBadge: View {
+public struct LanguageBadge: View {
     var code: String
-    var size: CGFloat = 10
+    var size: CGFloat
 
-    var body: some View {
+    public init(code: String, size: CGFloat = 10) {
+        self.code = code
+        self.size = size
+    }
+
+    public var body: some View {
         Text(Languages.badge(code))
             .font(.system(size: size, weight: .heavy, design: .rounded))
             .foregroundStyle(.white)
             .padding(.horizontal, size * 0.55)
             .padding(.vertical, size * 0.25)
             .background(Capsule().fill(Palette.accent))
+    }
+}
+
+// MARK: - Model presentation
+
+extension WordFilter {
+    public var title: String {
+        switch self {
+        case .toLearn: L10n.Dictionary.filterLearning
+        case .learned: L10n.Dictionary.filterLearned
+        case .all: L10n.Dictionary.filterAll
+        }
+    }
+}
+
+extension Appearance {
+    public var title: String {
+        switch self {
+        case .system: L10n.Settings.appearanceSystem
+        case .light: L10n.Settings.appearanceLight
+        case .dark: L10n.Settings.appearanceDark
+        }
+    }
+
+    public var symbol: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
     }
 }

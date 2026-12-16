@@ -17,6 +17,7 @@ make install
 | `make install` | Build, install into `~/Applications` and launch |
 | `make build` | Build `build/Slova.app` |
 | `make run` | Build and run from `build/` |
+| `make test` | Run the unit tests |
 | `make package` | Release ZIP + DMG in `build/dist/` |
 | `make screenshots` | Re-render the documentation images (demo data) |
 | `make strings` | Regenerate the English strings template and check every translation |
@@ -39,7 +40,7 @@ The download link and the one-line installer always point to the newest release.
 
 ## 🌐 Translating Slova
 
-Every string lives under a stable key in [`Strings.swift`](../../Sources/Slova/Strings.swift); the English text is the default. To add an interface language, for example Spanish:
+Every string lives under a stable key in [`Strings.swift`](../../Sources/UI/Strings.swift); the English text is the default. To add an interface language, for example Spanish:
 
 1. Copy `Resources/en.lproj` to `Resources/es.lproj`.
 2. Translate the values in `Localizable.strings`, `Localizable.stringsdict` (plurals) and `ServicesMenu.strings`. Keep `%@` and `%lld` as they are.
@@ -48,22 +49,34 @@ Every string lives under a stable key in [`Strings.swift`](../../Sources/Slova/S
 
 The new language appears in Settings → *App language* automatically.
 
-## Project layout
+## Architecture
 
-| Path | Purpose |
-|---|---|
-| `Sources/Slova/AppDelegate.swift` | Menu-bar item, hotkeys, context-menu service |
-| `Sources/Slova/QuickAdd.swift` | Floating quick-add panel and auto-translation |
-| `Sources/Slova/Dictionary.swift` | Dictionary window with the checklist |
-| `Sources/Slova/Settings.swift` | Settings window |
-| `Sources/Slova/Languages.swift` | Language pairs, names, detection, preferences |
-| `Sources/Slova/Strings.swift` | Every user-facing string, by key (`L10n`) |
-| `Sources/Slova/SelectionReader.swift` | Reads the selected text from other apps |
-| `Sources/Slova/WordStore.swift` | Model and persistence |
-| `Sources/Slova/Services.swift` | Translator availability, speech, Services handler |
-| `Sources/Slova/Migration.swift` | Moves data over from the app's old name |
-| `Sources/Slova/Theme.swift` | Colors, glass, shadows, buttons |
-| `Sources/Slova/DocsRenderer.swift` | Renders the documentation images |
-| `Resources/*.lproj` | Interface translations |
-| `scripts/` | Build, packaging, install, uninstall, icon, screenshots, strings check |
-| `.github/workflows/` | CI build and tag-triggered releases |
+Slova is a Swift package split into layers. Each module depends only on the layers above it, so the model knows nothing about AppKit and a screen knows nothing about windows.
+
+```
+Core ─────────────┐
+  ├── Platform    │
+  └── UI          │
+        └── Features/QuickAdd · Features/Dictionary · Features/Settings
+              └── Slova (the app)
+```
+
+| Module | Path | What's inside |
+|---|---|---|
+| `Core` | `Sources/Core` | `Word`, `WordStore` (JSON persistence), `Preferences` (every UserDefaults key), language codes and names, `LanguageDetector`, `LanguagePairResolver`, `TextCleaner`, `LegacyMigration`. Foundation only, covered by unit tests. |
+| `Platform` | `Sources/Platform` | macOS services: `TranslationService` (Apple Translation), `SpeechService`, `SelectionReader` (Accessibility + ⌘C), `HotKeyCenter` (Carbon), `LoginItem`, `InterfaceLanguage`. |
+| `UI` | `Sources/UI` | The design system (`Palette`, glass, buttons, `LanguageMenu`), every string (`L10n`) and environment values: `appActions`, `speak`, `isSnapshot`. No app state. |
+| `QuickAddFeature` | `Sources/Features/QuickAdd` | The quick-add card: `QuickAddModel` (detection, translation, saving) and `QuickAddView`. |
+| `DictionaryFeature` | `Sources/Features/Dictionary` | The dictionary window, word rows, the edit sheet. |
+| `SettingsFeature` | `Sources/Features/Settings` | The Settings form. |
+| `Slova` | `Sources/Slova` | The app: `AppEnvironment` (composition root), `WindowRouter` and window controllers, menus, hotkeys, the Services item, `DocsRenderer`. |
+
+**How the pieces meet**
+
+- **One composition root.** `AppEnvironment.live()` creates the store, preferences and services once. Nothing else creates them, so there are no singletons for app state.
+- **Dependency injection through the SwiftUI environment.** Observable objects (`@Observable`) are injected with `.environment(_:)`; screens read them with `@Environment(WordStore.self)`.
+- **Navigation as actions.** Screens call `appActions.openDictionary()` and never touch windows; `WindowRouter` decides what that means.
+- **Logic in models, not views.** `QuickAddModel` owns detection, translation and saving; `WordStore.words(filter:language:query:)` owns filtering and sorting.
+- **Screenshots use the same code.** `DocsRenderer` builds its own `AppEnvironment` with demo words, scratch defaults and every language pack "installed", and sets `isSnapshot`, so the user's data is never read.
+
+Run the tests with `make test` (or `swift test`).

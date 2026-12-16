@@ -1,28 +1,37 @@
 import AppKit
 import SwiftUI
+import DictionaryFeature
+import QuickAddFeature
+import SettingsFeature
+import Core
+import Platform
+import UI
 
 /// Renders the README screenshots with demo data:
-///   Slova --render-docs <output-folder> [-AppleLanguages "(uk)"]
+///   Slova --render-docs <output-folder> [--dark] [-AppleLanguages "(uk)"]
 /// Windows are drawn off-screen into PNGs, so no screen-recording permission is needed.
+/// The screens get their own environment — demo words, scratch settings, every language pack
+/// "installed" — so the user's data is never read or touched.
 @MainActor
 enum DocsRenderer {
-    /// True while screenshots are rendered: views swap effects that an off-screen capture can't draw.
-    nonisolated(unsafe) static var isRendering = false
-    /// Render in dark mode (`--dark`).
-    nonisolated(unsafe) static var dark = false
+    private static var dark = false
     private static var appearance: NSAppearance? { NSAppearance(named: dark ? .darkAqua : .aqua) }
+    private static var env: AppEnvironment!
 
-    static func run(output: URL) {
+    static func run(output: URL, dark: Bool) {
+        self.dark = dark
         let demoDir = FileManager.default.temporaryDirectory.appendingPathComponent("slova-docs-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: demoDir, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         writeDemoWords(to: demoDir.appendingPathComponent("words.json"))
-        WordStore.directoryOverride = demoDir
         let suite = "slova-docs-\(UUID().uuidString)"
-        AppSettings.defaultsOverride = UserDefaults(suiteName: suite)
-        AppSettings.shared.targetLanguage = "uk"
-        isRendering = true
-        TranslatorState.shared.freeze(.installed)
+        let defaults = UserDefaults(suiteName: suite)!
+        env = AppEnvironment(
+            store: WordStore(directory: demoDir),
+            preferences: Preferences(defaults: defaults, defaultTarget: "uk"),
+            translator: TranslationService(fixedStatus: .installed),
+            interfaceLanguage: InterfaceLanguage(defaults: defaults, domain: suite),
+            isSnapshot: true)
 
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -59,16 +68,12 @@ enum DocsRenderer {
         }
 
         // 3. Quick-add panel
-        let model = QuickAddModel()
-        model.prepare(term: "la mariposa")
-        model.pair = LanguagePair(source: "es", target: "uk")
-        model.sourceDetected = true
-        model.pairStatus = .installed
-        model.translation = "метелик"
-        model.translationIsAuto = true
+        let model = QuickAddModel(store: env.store, preferences: env.preferences, translator: env.translator)
+        model.prepare(term: "la mariposa")       // detected as Spanish
+        model.setAutoTranslation("метелик")
         model.note = "La mariposa vuela entre las flores."
-        let quickAdd = capture(QuickAddView(model: model, onClose: {}, onOpenDictionary: {}),
-                               size: NSSize(width: 560, height: 520), transparent: true)
+        let quickAdd = capture(QuickAddView(model: model, onClose: {}),
+                               size: NSSize(width: QuickAddView.size.width, height: QuickAddView.size.height), transparent: true)
         save(framedPanel(quickAdd), to: output.appendingPathComponent("quick-add.png"))
     }
 
@@ -80,7 +85,7 @@ enum DocsRenderer {
         window.appearance = appearance
         window.isOpaque = !transparent
         window.backgroundColor = transparent ? .clear : .windowBackgroundColor
-        let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
+        let host = NSHostingView(rootView: view.environment(env, actions: .none).environment(\.colorScheme, dark ? .dark : .light))
         host.frame = NSRect(origin: .zero, size: size)
         window.contentView = host
         window.orderFrontRegardless()

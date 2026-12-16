@@ -1,10 +1,13 @@
-.PHONY: build debug run install uninstall dist package screenshots strings clean
+.PHONY: build debug test run install uninstall dist package screenshots strings clean
 
 build:          ## Build build/Slova.app (release)
 	./scripts/build.sh
 
 debug:          ## Debug build
 	CONFIG=debug ./scripts/build.sh
+
+test:           ## Run the unit tests
+	swift test
 
 run: build      ## Build and run from the build/ folder
 	-pkill -x Slova; sleep 0.3

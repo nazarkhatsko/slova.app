@@ -1,101 +1,43 @@
 import AppKit
-import ServiceManagement
 import SwiftUI
+import Core
+import Platform
+import UI
 import Translation
 
-// MARK: - Window
+/// The Settings window: languages, appearance, general options, shortcuts.
+public struct SettingsView: View {
+    @Environment(WordStore.self) private var store
+    @Environment(Preferences.self) private var preferences
+    @Environment(TranslationService.self) private var translator
+    @Environment(InterfaceLanguage.self) private var interfaceLanguage
 
-@MainActor
-final class SettingsWindowController: NSObject, NSWindowDelegate {
-    static let shared = SettingsWindowController()
-
-    private var window: NSWindow?
-    var isVisible: Bool { window?.isVisible ?? false }
-
-    func show() {
-        let window = self.window ?? makeWindow()
-        AppActivation.windowOpened()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        AppActivation.windowClosed()
-    }
-
-    private func makeWindow() -> NSWindow {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 680),
-            styleMask: [.titled, .closable, .fullSizeContentView],
-            backing: .buffered, defer: false
-        )
-        window.title = L10n.Settings.title
-        window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: SettingsView())
-        window.delegate = self
-        window.center()
-        self.window = window
-        return window
-    }
-}
-
-/// Slova lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
-@MainActor
-enum AppActivation {
-    static func windowOpened() { NSApp.setActivationPolicy(.regular) }
-
-    static func windowClosed() {
-        DispatchQueue.main.async {
-            if !DictionaryWindowController.shared.isVisible && !SettingsWindowController.shared.isVisible {
-                NSApp.setActivationPolicy(.accessory)
-            }
-        }
-    }
-}
-
-// MARK: - View
-
-struct SettingsView: View {
-    @ObservedObject private var settings = AppSettings.shared
-    @ObservedObject private var translator = TranslatorState.shared
-
-    /// The interface language picked here; applied after a restart.
-    @State private var interfaceChoice: String
-    private let launchedWith: String
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchAtLogin = LoginItem.isEnabled
     @State private var selectionAllowed = SelectionReader.isTrusted
-    @State private var packStatus: LanguageAvailability.Status? = DocsRenderer.isRendering ? .installed : nil
+    @State private var packStatus: LanguageAvailability.Status?
     @State private var downloadConfig: TranslationSession.Configuration?
 
-    init() {
-        let current = AppSettings.shared.interfaceLanguageOverride ?? AppSettings.automatic
-        _interfaceChoice = State(initialValue: current)
-        launchedWith = current
-    }
+    public init() {}
 
-    /// The pair whose language pack matters most: the fixed word language (or the last one used) → target.
-    private var mainPair: LanguagePair {
-        let source = settings.sourceLanguage == AppSettings.automatic ? settings.lastSourceLanguage : settings.sourceLanguage
-        return LanguagePair(source: source, target: settings.target(avoiding: source))
-    }
+    public var body: some View {
+        @Bindable var preferences = preferences
+        let mainPair = preferences.mainPair(store: store)
 
-    var body: some View {
         Form {
             Section {
-                Picker(L10n.Settings.wordLanguage, selection: $settings.sourceLanguage) {
-                    Label(L10n.Common.detectAutomatically, systemImage: "sparkles").tag(AppSettings.automatic)
+                Picker(L10n.Settings.wordLanguage, selection: $preferences.sourceLanguage) {
+                    Label(L10n.Common.detectAutomatically, systemImage: "sparkles").tag(Preferences.automatic)
                     Divider()
                     ForEach(translator.supportedLanguages, id: \.self) { Text(Languages.name($0)).tag($0) }
                 }
-                Picker(L10n.Settings.translateInto, selection: $settings.targetLanguage) {
+                Picker(L10n.Settings.translateInto, selection: $preferences.targetLanguage) {
                     ForEach(translator.supportedLanguages, id: \.self) { Text(Languages.name($0)).tag($0) }
                 }
                 LabeledContent(L10n.Settings.packs) {
                     HStack(spacing: 8) {
                         Text("\(Languages.name(mainPair.source)) → \(Languages.name(mainPair.target))")
                             .foregroundStyle(.secondary)
-                        packBadge
+                        packBadge(for: mainPair)
                     }
                 }
             } header: {
@@ -114,24 +56,22 @@ struct SettingsView: View {
             }
 
             Section {
-                Picker(L10n.Settings.appearance, selection: $settings.appearance) {
+                Picker(L10n.Settings.appearance, selection: $preferences.appearance) {
                     ForEach(Appearance.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Picker(L10n.Settings.appLanguage, selection: $interfaceChoice) {
-                    Text(L10n.Settings.appLanguageSystem(Languages.nativeName(systemInterfaceLanguage))).tag(AppSettings.automatic)
+                Picker(L10n.Settings.appLanguage, selection: interfaceChoice) {
+                    Text(L10n.Settings.appLanguageSystem(Languages.nativeName(interfaceLanguage.systemLanguage)))
+                        .tag(Preferences.automatic)
                     Divider()
-                    ForEach(settings.interfaceLanguages, id: \.self) { Text(Languages.nativeName($0)).tag($0) }
+                    ForEach(interfaceLanguage.available, id: \.self) { Text(Languages.nativeName($0)).tag($0) }
                 }
-                .onChange(of: interfaceChoice) { _, choice in
-                    settings.setInterfaceLanguage(choice == AppSettings.automatic ? nil : choice)
-                }
-                if interfaceChoice != launchedWith {
+                if interfaceLanguage.needsRelaunch {
                     HStack {
                         Label(L10n.Settings.restartNeeded, systemImage: "arrow.clockwise.circle.fill")
                             .foregroundStyle(Palette.violet)
                         Spacer()
-                        Button(L10n.Settings.restart) { settings.relaunch() }
+                        Button(L10n.Settings.restart) { interfaceLanguage.relaunch() }
                             .buttonStyle(PrimaryButtonStyle())
                     }
                 }
@@ -182,20 +122,20 @@ struct SettingsView: View {
         }
     }
 
-    /// The language the system would pick for the interface (ignoring the override).
-    private var systemInterfaceLanguage: String {
-        let system = UserDefaults(suiteName: UserDefaults.globalDomain)?.stringArray(forKey: "AppleLanguages") ?? []
-        return Bundle.preferredLocalizations(from: settings.interfaceLanguages, forPreferences: system).first ?? "en"
+    /// The interface-language picker: `automatic` or a language code.
+    private var interfaceChoice: Binding<String> {
+        Binding(get: { interfaceLanguage.override ?? Preferences.automatic },
+                set: { interfaceLanguage.set($0 == Preferences.automatic ? nil : $0) })
     }
 
     @ViewBuilder
-    private var packBadge: some View {
-        switch packStatus {
+    private func packBadge(for pair: LanguagePair) -> some View {
+        switch packStatus ?? translator.knownStatus(for: pair) {
         case .installed:
             Label(L10n.Settings.packInstalled, systemImage: "checkmark.circle.fill").foregroundStyle(Palette.mint)
         case .supported:
             Button(L10n.Common.download) {
-                if downloadConfig == nil { downloadConfig = mainPair.configuration } else { downloadConfig?.invalidate() }
+                if downloadConfig == nil { downloadConfig = pair.configuration } else { downloadConfig?.invalidate() }
             }
         case .unsupported:
             Label(L10n.Settings.packUnsupported, systemImage: "xmark.circle").foregroundStyle(.secondary)
@@ -205,11 +145,11 @@ struct SettingsView: View {
     }
 
     private func setLaunchAtLogin(_ on: Bool) {
-        let service = SMAppService.mainApp
+        guard on != LoginItem.isEnabled else { return }
         do {
-            if on { try service.register() } else { try service.unregister() }
+            try LoginItem.setEnabled(on)
         } catch {
-            launchAtLogin = service.status == .enabled
+            launchAtLogin = LoginItem.isEnabled
             let alert = NSAlert()
             alert.messageText = L10n.Settings.loginFailed
             alert.informativeText = error.localizedDescription + "\n\n" + L10n.Settings.loginFailedTip
@@ -220,16 +160,10 @@ struct SettingsView: View {
 
 private struct ShortcutKeys: View {
     var keys: [String]
+
     var body: some View {
         HStack(spacing: 3) {
-            ForEach(keys, id: \.self) { key in
-                Text(key)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .frame(minWidth: 20)
-                    .padding(.vertical, 2)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.07)))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(0.12)))
-            }
+            ForEach(keys, id: \.self) { KeyCap($0) }
         }
     }
 }

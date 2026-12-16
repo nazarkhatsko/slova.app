@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the translation files in sync with Sources/Slova/Strings.swift.
+"""Keeps the translation files in sync with Sources/UI/Strings.swift.
 
   python3 scripts/strings.py          # regenerate en.lproj/Localizable.strings (the template)
   python3 scripts/strings.py --check  # verify every language has every key (used by CI)
@@ -7,7 +7,7 @@
 import pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-source = (root / "Sources/Slova/Strings.swift").read_text()
+source = (root / "Sources/UI/Strings.swift").read_text()
 resources = root / "Resources"
 
 # String(localized: "key", defaultValue: "text \(arg)") — interpolations become %lld (Int) / %@ (String)
@@ -33,7 +33,7 @@ def placeholders(s):
     return sorted(re.findall(r'%(?:\d+\$)?(?:lld|@)', s))
 
 if "--check" not in sys.argv:
-    lines = ["/* English — generated from Sources/Slova/Strings.swift by scripts/strings.py. Do not edit by hand.",
+    lines = ["/* English — generated from Sources/UI/Strings.swift by scripts/strings.py. Do not edit by hand.",
              "   Copy this file to <language>.lproj/Localizable.strings to start a new translation. */", ""]
     group = None
     for key, value in entries:

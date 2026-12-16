@@ -6,23 +6,23 @@ import ApplicationServices
 /// 2) if that fails, by simulating ⌘C and then restoring the clipboard.
 /// Both approaches require the Accessibility permission.
 @MainActor
-enum SelectionReader {
-    static var isTrusted: Bool { AXIsProcessTrusted() }
+public enum SelectionReader {
+    public static var isTrusted: Bool { AXIsProcessTrusted() }
 
     /// Shows the system permission prompt (macOS only shows it once).
     @discardableResult
-    static func requestPermission() -> Bool {
+    public static func requestPermission() -> Bool {
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         return AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
-    static func openAccessibilitySettings() {
+    public static func openAccessibilitySettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
     }
 
-    static func selectedText() async -> String? {
+    public static func selectedText() async -> String? {
         guard isTrusted else { return nil }
         // Never read from Slova itself.
         if NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier {
