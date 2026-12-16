@@ -16,14 +16,14 @@ final class WindowRouter {
     private lazy var quizModel = QuizModel(store: app.store, preferences: app.preferences)
     private lazy var main = StandardWindowController(
         title: "Slova", size: NSSize(width: 720, height: 800), minSize: NSSize(width: 600, height: 660),
-        resizable: true, autosaveName: "SlovaDictionary", onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
+        resizable: true, autosaveName: "SlovaDictionary", onVisibilityChange: { [weak self] showing in self?.updateActivationPolicy(showing: showing) }
     ) { [unowned self] in
         AnyView(MainView(navigation: navigation, quizModel: quizModel).environment(app, actions: actions))
     }
 
     private lazy var settings = StandardWindowController(
         title: L10n.Settings.title, size: NSSize(width: 520, height: 680), minSize: nil,
-        resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] in self?.updateActivationPolicy() }
+        resizable: false, autosaveName: nil, onVisibilityChange: { [weak self] showing in self?.updateActivationPolicy(showing: showing) }
     ) { [unowned self] in AnyView(SettingsView().environment(app, actions: actions)) }
 
     private lazy var quickAdd = QuickAddPanelController(
@@ -58,8 +58,8 @@ final class WindowRouter {
     }
 
     /// Slova lives in the menu bar; while one of its windows is open it gets a Dock icon and ⌘Tab.
-    private func updateActivationPolicy() {
-        let anyOpen = main.isVisible || settings.isVisible
+    private func updateActivationPolicy(showing: NSWindow? = nil) {
+        let anyOpen = showing != nil || main.isVisible || settings.isVisible
         NSApp.setActivationPolicy(anyOpen ? .regular : .accessory)
     }
 }
@@ -72,12 +72,12 @@ final class StandardWindowController: NSObject, NSWindowDelegate {
     private let minSize: NSSize?
     private let resizable: Bool
     private let autosaveName: String?
-    private let onVisibilityChange: () -> Void
+    private let onVisibilityChange: (NSWindow?) -> Void
     private let content: () -> AnyView
     private var window: NSWindow?
 
     init(title: String, size: NSSize, minSize: NSSize?, resizable: Bool, autosaveName: String?,
-         onVisibilityChange: @escaping () -> Void, content: @escaping () -> AnyView) {
+         onVisibilityChange: @escaping (NSWindow?) -> Void, content: @escaping () -> AnyView) {
         self.title = title
         self.size = size
         self.minSize = minSize
@@ -91,14 +91,17 @@ final class StandardWindowController: NSObject, NSWindowDelegate {
 
     func show() {
         let window = self.window ?? makeWindow()
+        // Order matters: become a regular app, take focus, and only then bring the window up.
+        // Ordered front while Slova was still inactive, the window stayed behind the app in use.
+        onVisibilityChange(window)
+        NSApp.activateForcibly()
         window.makeKeyAndOrderFront(nil)
-        onVisibilityChange()
-        NSApp.activate()
+        window.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {
         // The window is still visible while it closes: check on the next turn of the run loop.
-        DispatchQueue.main.async { [weak self] in self?.onVisibilityChange() }
+        DispatchQueue.main.async { [weak self] in self?.onVisibilityChange(nil) }
     }
 
     private func makeWindow() -> NSWindow {
@@ -143,7 +146,7 @@ final class QuickAddPanelController: NSObject, NSWindowDelegate {
         model.prepare(term: prefill ?? "")
         position(panel)
 
-        NSApp.activate()
+        NSApp.activateForcibly()
         panel.alphaValue = 0
         panel.makeKeyAndOrderFront(nil)
         NSAnimationContext.runAnimationGroup { ctx in
@@ -217,4 +220,17 @@ final class KeyablePanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
     override func cancelOperation(_ sender: Any?) { onCancel?() }
+}
+
+/// `activate(ignoringOtherApps:)` is deprecated since macOS 14, but the cooperative `activate()` that replaced it
+/// is often refused to a menu-bar app, which leaves its windows behind the app in use. Called through a protocol
+/// so the one place that needs it doesn't add a deprecation warning.
+@objc private protocol ForcedActivation {
+    func activateIgnoringOtherApps(_ flag: Bool)
+}
+
+extension NSApplication {
+    func activateForcibly() {
+        unsafeBitCast(self, to: ForcedActivation.self).activateIgnoringOtherApps(true)
+    }
 }
