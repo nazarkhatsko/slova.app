@@ -110,6 +110,7 @@ struct SettingsView: View {
                     .buttonStyle(.link)
                 }
                 .font(.system(size: 11))
+                .footerAlignment()
             }
 
             Section {
@@ -136,6 +137,7 @@ struct SettingsView: View {
                 Text(L10n.Settings.appLanguageFooter)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
+                    .footerAlignment()
             }
 
             Section {
@@ -225,5 +227,13 @@ private struct ShortcutKeys: View {
                     .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(0.12)))
             }
         }
+    }
+}
+
+private extension View {
+    /// Grouped-form footers are trailing-aligned by default; keep them flush left.
+    func footerAlignment() -> some View {
+        multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -120,7 +120,8 @@ final class AppSettings: ObservableObject {
 
     /// Interface languages that ship with the app (one per .lproj folder).
     var interfaceLanguages: [String] {
-        Bundle.main.localizations.filter { $0 != "Base" }.sorted()
+        // `localizations` can list a language twice (Info.plist + .lproj folders).
+        Array(Set(Bundle.main.localizations).subtracting(["Base"])).sorted()
     }
 
     /// nil = follow the system.
