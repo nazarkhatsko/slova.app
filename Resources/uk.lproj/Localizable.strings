@@ -113,6 +113,10 @@
 "settings.appLanguage.footer" = "Типово Slova використовує мову вашого Mac.";
 "settings.restartNeeded" = "Перезапустіть Slova, щоб змінити мову.";
 "settings.restart" = "Перезапустити";
+"settings.appearance" = "Тема";
+"settings.appearance.system" = "Авто";
+"settings.appearance.light" = "Світла";
+"settings.appearance.dark" = "Темна";
 "settings.section.general" = "Загальні";
 "settings.launchAtLogin" = "Запускати під час входу";
 "settings.selection" = "⌃⌥W бере виділене слово";

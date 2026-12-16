@@ -104,9 +104,24 @@ final class AppSettings: ObservableObject {
         set { defaults.set(newValue, forKey: "lastSourceLanguage") }
     }
 
+    /// Light, dark or following the Mac.
+    @Published var appearance: Appearance {
+        didSet {
+            defaults.set(appearance.rawValue, forKey: "appearance")
+            applyAppearance()
+        }
+    }
+
     private init() {
         sourceLanguage = defaults.string(forKey: "sourceLanguage") ?? Self.automatic
         targetLanguage = defaults.string(forKey: "targetLanguage") ?? Self.defaultTarget()
+        appearance = Appearance(rawValue: defaults.string(forKey: "appearance") ?? "") ?? .system
+    }
+
+    /// Applies the chosen appearance to every window of the app.
+    func applyAppearance() {
+        guard !DocsRenderer.isRendering else { return }
+        NSApp.appearance = appearance.nsAppearance
     }
 
     /// Until the user picks one: the language their dictionary is translated into, else their own language.
@@ -170,5 +185,37 @@ final class AppSettings: ObservableObject {
             .map { Languages.code(for: Locale.Language(identifier: $0)) }
             .first { $0 != source }
         return alternative ?? (source == "en" ? "uk" : "en")
+    }
+}
+
+/// The app's color theme.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: L10n.Settings.appearanceSystem
+        case .light: L10n.Settings.appearanceLight
+        case .dark: L10n.Settings.appearanceDark
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+
+    /// nil follows the system.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
     }
 }

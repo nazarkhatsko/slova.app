@@ -5,6 +5,7 @@ MainActor.assumeIsolated {
     if let i = args.firstIndex(of: "--render-docs") {
         // Developer mode: render README screenshots (see scripts/screenshots.sh).
         let path = args.indices.contains(i + 1) ? args[i + 1] : "docs/images"
+        DocsRenderer.dark = args.contains("--dark")
         DocsRenderer.run(output: URL(fileURLWithPath: path))
     }
 

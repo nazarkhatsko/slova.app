@@ -113,6 +113,10 @@
 "settings.appLanguage.footer" = "By default Slova follows your Mac's language.";
 "settings.restartNeeded" = "Restart Slova to switch the language.";
 "settings.restart" = "Restart Now";
+"settings.appearance" = "Appearance";
+"settings.appearance.system" = "Auto";
+"settings.appearance.light" = "Light";
+"settings.appearance.dark" = "Dark";
 "settings.section.general" = "General";
 "settings.launchAtLogin" = "Launch at login";
 "settings.selection" = "⌃⌥W picks up the selected word";

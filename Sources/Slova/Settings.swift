@@ -25,7 +25,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     private func makeWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: 520, height: 680),
             styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
@@ -114,6 +114,10 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker(L10n.Settings.appearance, selection: $settings.appearance) {
+                    ForEach(Appearance.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                }
+                .pickerStyle(.segmented)
                 Picker(L10n.Settings.appLanguage, selection: $interfaceChoice) {
                     Text(L10n.Settings.appLanguageSystem(Languages.nativeName(systemInterfaceLanguage))).tag(AppSettings.automatic)
                     Divider()
@@ -166,7 +170,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 520)
-        .frame(minHeight: 560)
+        .frame(minHeight: 640)
         .task(id: mainPair) { packStatus = await translator.status(for: mainPair, refresh: true) }
         .task { await translator.loadSupportedLanguages() }
         .translationTask(downloadConfig) { session in

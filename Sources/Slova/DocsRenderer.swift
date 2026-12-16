@@ -8,6 +8,9 @@ import SwiftUI
 enum DocsRenderer {
     /// True while screenshots are rendered: views swap effects that an off-screen capture can't draw.
     nonisolated(unsafe) static var isRendering = false
+    /// Render in dark mode (`--dark`).
+    nonisolated(unsafe) static var dark = false
+    private static var appearance: NSAppearance? { NSAppearance(named: dark ? .darkAqua : .aqua) }
 
     static func run(output: URL) {
         let demoDir = FileManager.default.temporaryDirectory.appendingPathComponent("slova-docs-\(UUID().uuidString)")
@@ -23,7 +26,7 @@ enum DocsRenderer {
 
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        app.appearance = NSAppearance(named: .aqua)
+        app.appearance = appearance
 
         DispatchQueue.main.async {
             renderAll(to: output)
@@ -46,7 +49,7 @@ enum DocsRenderer {
         save(framedWindow(selfTest, title: "Slova"), to: output.appendingPathComponent("self-test.png"))
 
         // 4. Settings
-        let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 660))
+        let settings = capture(SettingsView().padding(.top, 30), size: NSSize(width: 520, height: 740))
         save(framedWindow(settings, title: "Settings"), to: output.appendingPathComponent("settings.png"))
 
         // 5. Banner with the app icon (shared icon.png goes one level up)
@@ -74,10 +77,10 @@ enum DocsRenderer {
     private static func capture<V: View>(_ view: V, size: NSSize, transparent: Bool = false) -> NSBitmapImageRep {
         let window = NSWindow(contentRect: NSRect(x: -20_000, y: -20_000, width: size.width, height: size.height),
                               styleMask: [.borderless], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .aqua)
+        window.appearance = appearance
         window.isOpaque = !transparent
         window.backgroundColor = transparent ? .clear : .windowBackgroundColor
-        let host = NSHostingView(rootView: view.environment(\.colorScheme, .light))
+        let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
         host.frame = NSRect(origin: .zero, size: size)
         window.contentView = host
         window.orderFrontRegardless()

@@ -14,7 +14,7 @@ enum Palette {
 
     /// Frosted glass for cards and controls (a light fill while rendering screenshots).
     static var glass: AnyShapeStyle {
-        DocsRenderer.isRendering ? AnyShapeStyle(Color.white.opacity(0.72)) : AnyShapeStyle(.regularMaterial)
+        DocsRenderer.isRendering ? AnyShapeStyle(Color(nsColor: .textBackgroundColor).opacity(0.72)) : AnyShapeStyle(.regularMaterial)
     }
 }
 
@@ -83,6 +83,7 @@ struct AmbientBackground: View {
 struct GlassCard: ViewModifier {
     var radius: CGFloat = 16
     var lifted = false
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         content
@@ -93,11 +94,12 @@ struct GlassCard: ViewModifier {
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                        LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.16 : 0.45), .white.opacity(0.05)],
+                                       startPoint: .top, endPoint: .bottom),
                         lineWidth: 1
                     )
             )
-            .shadow(color: .black.opacity(lifted ? 0.14 : 0.07), radius: lifted ? 16 : 8, x: 0, y: lifted ? 8 : 3)
+            .shadow(color: .black.opacity((lifted ? 0.14 : 0.07) * (scheme == .dark ? 2.5 : 1)), radius: lifted ? 16 : 8, x: 0, y: lifted ? 8 : 3)
     }
 }
 

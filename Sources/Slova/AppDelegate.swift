@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastPasteboardChange = NSPasteboard.general.changeCount
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppSettings.shared.applyAppearance()
         buildMainMenu()
         buildStatusItem()
 

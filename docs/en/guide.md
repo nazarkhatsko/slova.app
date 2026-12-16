@@ -34,12 +34,13 @@ Hit the 👁 button and translations turn into blanks. Recall the meaning, then 
 
 <img src="../images/en/self-test.jpg" alt="Self-test mode" width="720">
 
-## 🌍 Languages
+## 🌍 Languages & appearance
 
 Open **Settings** with <kbd>⌘</kbd> <kbd>,</kbd>.
 
 - **Language of new words** — *Detect automatically* by default, or pin one, e.g. Spanish.
 - **Translate into** — the language translations are written in.
+- **Appearance** — *Auto* follows your Mac; or pick *Light* or *Dark*.
 - **App language** — follows your Mac; override it here if you like. The interface is available in English and Ukrainian.
 
 <img src="../images/en/settings.jpg" alt="Settings" width="520">

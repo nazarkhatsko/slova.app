@@ -152,6 +152,10 @@ enum L10n {
         }
         static var restartNeeded: String { String(localized: "settings.restartNeeded", defaultValue: "Restart Slova to switch the language.") }
         static var restart: String { String(localized: "settings.restart", defaultValue: "Restart Now") }
+        static var appearance: String { String(localized: "settings.appearance", defaultValue: "Appearance") }
+        static var appearanceSystem: String { String(localized: "settings.appearance.system", defaultValue: "Auto") }
+        static var appearanceLight: String { String(localized: "settings.appearance.light", defaultValue: "Light") }
+        static var appearanceDark: String { String(localized: "settings.appearance.dark", defaultValue: "Dark") }
         static var sectionGeneral: String { String(localized: "settings.section.general", defaultValue: "General") }
         static var launchAtLogin: String { String(localized: "settings.launchAtLogin", defaultValue: "Launch at login") }
         static var selection: String { String(localized: "settings.selection", defaultValue: "⌃⌥W picks up the selected word") }
