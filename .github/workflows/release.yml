@@ -42,6 +42,8 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           VERSION="$VERSION" BUILD_NUMBER="${{ github.run_number }}" ARCHS="arm64 x86_64" ./scripts/package.sh
           lipo -info build/Slova.app/Contents/MacOS/Slova
+          # Stable name for the "latest/download/Slova.dmg" link in the README.
+          cp "build/dist/Slova-$VERSION.dmg" build/dist/Slova.dmg
 
       - name: Publish GitHub release
         env:
@@ -54,12 +56,12 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/scripts/remote-install.sh | bash
           \`\`\`
 
-          Or download **Slova-${VERSION}.dmg** below, open it and drag Slova into Applications.
+          Or download **Slova.dmg** below, open it and drag Slova into Applications.
           The app is not notarized: if macOS blocks it, right-click Slova → **Open**, or run
           \`xattr -dr com.apple.quarantine /Applications/Slova.app\`.
           NOTES
 
-          FILES=(build/dist/Slova-*.zip build/dist/Slova-*.dmg build/dist/SHA256SUMS.txt)
+          FILES=(build/dist/Slova.dmg build/dist/Slova-*.zip build/dist/Slova-*.dmg build/dist/SHA256SUMS.txt)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
           else

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Keys are stable, semantic identifiers (`quickAdd.title`); the English text is the default value.
 /// Translations live in `Resources/<lang>.lproj/Localizable.strings`, plural rules in
-/// `Localizable.stringsdict`. To add an interface language, see "Translating Slova" in the README.
+/// `Localizable.stringsdict`. To add an interface language, see docs/en/development.md.
 enum L10n {
     enum Menu {
         static var addWord: String { String(localized: "menu.addWord", defaultValue: "Add Word to Dictionary…") }
